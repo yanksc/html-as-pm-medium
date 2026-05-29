@@ -1,0 +1,10 @@
+# Local server and secrets — never publish
+.env
+server.js
+
+# Working files — not needed for the hosted deck
+SPEAKER-NOTES.md
+pptx-compare/
+
+# macOS
+.DS_Store

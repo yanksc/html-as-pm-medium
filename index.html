@@ -1,0 +1,3287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML is a PM Superpower</title>
+
+  <!--
+    Swiss / Bauhaus design system
+    Display: Archivo 900 — heavy, geometric, Swiss
+    Body:    Nunito Sans — Avenir-adjacent, Intuit brand fallback
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800;900&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       THEME — Intuit palette (visual.intuit.com) + Swiss system
+       ============================================================ */
+    :root {
+      /* Brand colors */
+      --super-blue:  #236CFF;
+      --sky-blue:    #5A94FF;
+      --light-blue:  #8FB8FF;
+      --ice-blue:    #C4DBFF;
+      --pale-blue:   #E8F1FF;
+      --midnight:    #0D2644;
+      --navy:        #1A3D5C;
+      --white:       #FFFFFF;
+      --gray-700:    #4A4A4A;
+      --gray-500:    #8C8C8C;
+      --gray-300:    #D4D4D4;
+      --gray-100:    #F5F5F5;
+      --coral:       #FF6B6B;
+      --green:       #0A5C36;
+
+      /* Fonts */
+      --display: 'Archivo', sans-serif;
+      --body:    'Nunito Sans', 'Avenir Next For Intuit', 'Avenir Next', Avenir, system-ui, sans-serif;
+      --mono:    'Courier New', Menlo, monospace;
+
+      /* Type scale — ALL clamp(), no fixed px */
+      --numeral-size: clamp(5rem, 13vw, 11rem);
+      --title-size:   clamp(2rem,  5.5vw, 4.25rem);
+      --h2-size:      clamp(1.5rem, 3.5vw, 2.75rem);
+      --h3-size:      clamp(1.1rem, 2.2vw, 1.65rem);
+      --body-size:    clamp(0.8rem,  1.4vw, 1.05rem);
+      --small-size:   clamp(0.65rem, 1vw,   0.82rem);
+      --cell-title:   clamp(0.75rem, 1.3vw, 0.95rem);
+      --cell-body:    clamp(0.6rem,  1.0vw, 0.78rem);
+
+      /* Spacing */
+      --pad:     clamp(1.5rem, 4.5vw, 4.5rem);
+      --gap:     clamp(0.6rem, 1.8vw, 1.6rem);
+      --egap:    clamp(0.3rem, 0.8vw, 0.75rem);
+      --cpad:    clamp(0.5rem, 1.2vw, 1rem);
+
+      /* Animation */
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur:  0.65s;
+    }
+
+    /* ============================================================
+       RESET
+       ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ============================================================
+       VIEWPORT BASE (full viewport-base.css content)
+       ============================================================ */
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    /* Every slide = exact viewport height. NEVER scrollable inside. */
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Content wrapper — flex column, centered by default */
+    .sc {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-height: 100%;
+      overflow: hidden;
+      padding: var(--pad);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Responsive height breakpoints */
+    @media (max-height: 700px) {
+      :root {
+        --pad:          clamp(0.75rem, 3vw, 2rem);
+        --gap:          clamp(0.4rem,  1.5vw, 1rem);
+        --h2-size:      clamp(1.1rem,  3vw,   1.75rem);
+        --numeral-size: clamp(3rem,    10vw,  7rem);
+      }
+    }
+    @media (max-height: 600px) {
+      :root {
+        --pad:          clamp(0.5rem, 2.5vw, 1.5rem);
+        --numeral-size: clamp(2.5rem, 8vw,   5rem);
+      }
+      .nav-dots, .keyboard-hint { display: none; }
+    }
+    @media (max-height: 500px) {
+      :root {
+        --pad:     clamp(0.4rem, 2vw, 1rem);
+        --h2-size: clamp(1rem,   2.5vw, 1.25rem);
+      }
+    }
+    @media (max-width: 640px) {
+      .s2-cols, .s5-cols, .swiss-grid, .close-cols {
+        flex-direction: column !important;
+        grid-template-columns: 1fr !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ============================================================
+       SWISS COLUMN GRID (background of bright slides)
+       6 evenly-spaced vertical guides, very subtle
+       ============================================================ */
+    .bg-white {
+      background-color: var(--white);
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(35, 108, 255, 0.045) 0px,
+        rgba(35, 108, 255, 0.045) 1px,
+        transparent 1px,
+        transparent 16.666vw
+      );
+    }
+
+    .bg-pale {
+      background-color: var(--pale-blue);
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(35, 108, 255, 0.06) 0px,
+        rgba(35, 108, 255, 0.06) 1px,
+        transparent 1px,
+        transparent 16.666vw
+      );
+    }
+
+    .bg-blue { background: var(--super-blue); }
+
+    /* ============================================================
+       INTUIT I-BEAM (left-edge brand element)
+       ============================================================ */
+    .i-beam {
+      position: absolute;
+      left: 0; top: 0;
+      width: 6px;
+      height: 100%;
+      z-index: 2;
+    }
+    .i-beam--blue  { background: var(--super-blue); }
+    .i-beam--white { background: rgba(255, 255, 255, 0.35); }
+
+    /* ============================================================
+       SWISS OVERSIZED NUMERAL (structural anchor, not metadata)
+       ============================================================ */
+    .numeral {
+      position: absolute;
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: var(--numeral-size);
+      line-height: 1;
+      letter-spacing: -0.05em;
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .numeral--tr {
+      top: calc(var(--pad) * 0.4);
+      right: var(--pad);
+      color: rgba(13, 38, 68, 0.065);
+    }
+    .numeral--white {
+      top: calc(var(--pad) * 0.4);
+      right: var(--pad);
+      color: rgba(255, 255, 255, 0.1);
+    }
+
+    /* ============================================================
+       REVEAL ANIMATIONS
+       ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity var(--dur) var(--ease),
+                  transform var(--dur) var(--ease);
+    }
+    .slide.visible .reveal             { opacity: 1; transform: translateY(0); }
+    .slide.visible .reveal:nth-child(1){ transition-delay: 0.05s; }
+    .slide.visible .reveal:nth-child(2){ transition-delay: 0.16s; }
+    .slide.visible .reveal:nth-child(3){ transition-delay: 0.27s; }
+    .slide.visible .reveal:nth-child(4){ transition-delay: 0.38s; }
+    .slide.visible .reveal:nth-child(5){ transition-delay: 0.49s; }
+
+    /* Swiss grid cell stagger */
+    .scell {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    }
+    .slide.visible .scell:nth-child(1){ opacity:1; transform:none; transition-delay:0.30s; }
+    .slide.visible .scell:nth-child(2){ opacity:1; transform:none; transition-delay:0.38s; }
+    .slide.visible .scell:nth-child(3){ opacity:1; transform:none; transition-delay:0.46s; }
+    .slide.visible .scell:nth-child(4){ opacity:1; transform:none; transition-delay:0.54s; }
+    .slide.visible .scell:nth-child(5){ opacity:1; transform:none; transition-delay:0.62s; }
+    .slide.visible .scell:nth-child(6){ opacity:1; transform:none; transition-delay:0.70s; }
+
+    /* ============================================================
+       CHROME: PROGRESS BAR, NAV DOTS, KEYBOARD HINT
+       ============================================================ */
+    .progress-bar {
+      position: fixed; top: 0; left: 0;
+      height: 3px;
+      background: var(--super-blue);
+      z-index: 1000;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    .nav-dots {
+      position: fixed;
+      right: clamp(0.6rem, 1.5vw, 1.25rem);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 100;
+    }
+
+    /* Square nav dots — Swiss */
+    .nav-dot {
+      width: 6px; height: 6px;
+      border-radius: 0;
+      background: rgba(35, 108, 255, 0.2);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.25s ease;
+    }
+    .nav-dot.active {
+      background: var(--super-blue);
+      transform: scale(1.8);
+    }
+
+    .keyboard-hint {
+      position: fixed;
+      bottom: clamp(0.5rem, 1.5vw, 1rem);
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: var(--small-size);
+      font-family: var(--body);
+      color: var(--gray-500);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      z-index: 100;
+      opacity: 0.5;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px; height: 16px;
+      border: 1px solid var(--gray-300);
+      font-size: 9px;
+      color: var(--gray-700);
+      background: var(--white);
+      padding: 0 3px;
+    }
+
+    /* Slide metadata position */
+    .smeta {
+      position: absolute;
+      bottom: var(--pad);
+      right: var(--pad);
+      font-family: var(--display);
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      opacity: 0.35;
+      z-index: 2;
+    }
+    .smeta--white { color: var(--white); opacity: 0.55; }
+
+    /* ============================================================
+       SHARED ATOMS
+       ============================================================ */
+    .label {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--super-blue);
+      margin-bottom: var(--egap);
+    }
+    .label--white { color: rgba(255,255,255,0.65); }
+    .label--coral { color: var(--coral); }
+
+    .rule {
+      width: clamp(48px, 8vw, 96px);
+      height: 4px;
+      background: var(--super-blue);
+    }
+
+    /* =============================================================
+       SLIDE 01 — HOOK
+       White, Swiss, oversized Archivo title, anchor numeral top-right
+       ============================================================= */
+    .s1-eyebrow {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--super-blue);
+      margin-bottom: var(--egap);
+    }
+
+    .s1-title {
+      font-family: var(--display);
+      font-size: var(--title-size);
+      font-weight: 900;
+      color: var(--midnight);
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      margin-top: var(--egap);
+      margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem);
+    }
+
+    .s1-title em {
+      font-style: normal;
+      font-family: 'Courier New', monospace;
+      color: var(--gray-600);
+      font-size: 0.88em;
+      letter-spacing: -0.01em;
+    }
+
+    /* Animated gradient on the .html highlight */
+    .s1-html-highlight {
+      background: linear-gradient(90deg, var(--super-blue) 0%, #7c3aed 40%, #ec4899 70%, var(--super-blue) 100%);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      animation: gradientShift 4s linear infinite;
+      display: inline;
+    }
+    @keyframes gradientShift {
+      0%   { background-position: 0% center; }
+      100% { background-position: 250% center; }
+    }
+
+    .s1-sub {
+      font-family: var(--body);
+      font-size: var(--body-size);
+      color: var(--gray-700);
+      max-width: 52ch;
+      line-height: 1.6;
+      margin-bottom: clamp(0.75rem, 2vw, 1.75rem);
+    }
+
+    .s1-tags {
+      display: flex;
+      gap: clamp(0.35rem, 0.8vw, 0.65rem);
+      flex-wrap: wrap;
+    }
+
+    .s1-tag {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      font-weight: 700;
+      color: var(--midnight);
+      background: var(--pale-blue);
+      border: 1.5px solid var(--ice-blue);
+      padding: 0.3em 0.8em;
+      /* No border-radius — Swiss sharp */
+    }
+
+    /* =============================================================
+       SLIDE 02 — THE ONE FRICTION
+       Two-column Swiss editorial: numeral-column left, content right
+       ============================================================= */
+    .s2-cols {
+      display: flex;
+      align-items: center;
+      gap: clamp(1.5rem, 4vw, 4rem);
+    }
+
+    .s2-left {
+      flex-shrink: 0;
+      width: clamp(70px, 18vw, 150px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--egap);
+      border-right: 2px solid var(--gray-300);
+      padding-right: clamp(1rem, 2.5vw, 2.5rem);
+    }
+
+    .s2-num {
+      font-family: var(--display);
+      font-size: clamp(3rem, 7vw, 6rem);
+      font-weight: 900;
+      color: var(--super-blue);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .s2-vert {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray-500);
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .s2-statement {
+      font-family: var(--display);
+      font-size: var(--h2-size);
+      font-weight: 900;
+      color: var(--midnight);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin-bottom: var(--gap);
+    }
+
+    .s2-statement em { color: var(--super-blue); font-style: normal; }
+
+    .s2-detail {
+      font-family: var(--body);
+      font-size: var(--body-size);
+      color: var(--gray-700);
+      max-width: 55ch;
+      line-height: 1.6;
+      margin-bottom: var(--gap);
+    }
+
+    /* .md → .html transformation strip */
+    .s2-transform {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.4rem, 0.8vw, 0.7rem);
+      margin: clamp(0.6rem, 1.2vw, 1rem) 0;
+    }
+
+    .s2-tf-box {
+      flex: 1;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1.5px solid rgba(13,38,68,0.14);
+      font-size: clamp(0.6rem, 0.9vw, 0.72rem);
+      line-height: 1.55;
+    }
+
+    .s2-tf-tag {
+      display: block;
+      font-family: var(--display);
+      font-size: clamp(0.55rem, 0.8vw, 0.65rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 0.2em 0.5em;
+    }
+
+    /* Left box: dark, monospace .md source */
+    .s2-tf-md {
+      background: var(--midnight);
+      border-color: rgba(255,255,255,0.08);
+    }
+    .s2-tf-md .s2-tf-tag {
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.4);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .s2-tf-md code {
+      display: block;
+      font-family: 'Courier New', monospace;
+      font-size: clamp(0.58rem, 0.88vw, 0.7rem);
+      color: rgba(255,255,255,0.55);
+      padding: 0.45em 0.6em 0.5em;
+      white-space: pre;
+    }
+    .s2-tf-md code .md-token { color: rgba(255,255,255,0.22); }
+
+    /* Right box: bright, styled .html output */
+    .s2-tf-html {
+      background: #fff;
+    }
+    .s2-tf-html .s2-tf-tag {
+      background: var(--super-blue);
+      color: rgba(255,255,255,0.85);
+      border-bottom: none;
+    }
+    .s2-tf-header {
+      font-family: var(--display);
+      font-size: clamp(0.62rem, 0.92vw, 0.74rem);
+      font-weight: 900;
+      color: var(--midnight);
+      background: rgba(35,108,255,0.07);
+      padding: 0.3em 0.6em;
+      border-bottom: 1.5px solid rgba(35,108,255,0.15);
+    }
+    .s2-tf-rows {
+      padding: 0.35em 0.6em 0.45em;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18em;
+    }
+    .s2-tf-rows span {
+      font-family: var(--body);
+      font-size: clamp(0.58rem, 0.85vw, 0.68rem);
+      color: var(--gray-700);
+      display: flex;
+      align-items: center;
+      gap: 0.3em;
+    }
+    .s2-tf-rows span::before {
+      content: '';
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--super-blue);
+      flex-shrink: 0;
+    }
+    .s2-tf-rows .tf-accent { color: var(--super-blue); font-weight: 700; margin-left: auto; }
+
+    /* Arrow */
+    .s2-tf-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.1em;
+      flex-shrink: 0;
+      color: var(--super-blue);
+    }
+    .s2-tf-arrow-label {
+      font-family: var(--display);
+      font-size: clamp(0.5rem, 0.72vw, 0.6rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      opacity: 0.7;
+    }
+    .s2-tf-arrow-icon {
+      font-size: clamp(1rem, 1.6vw, 1.4rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* Spectrum bar: Static → HTML → Dashboard */
+    .s2-spectrum {
+      margin-top: clamp(0.8rem, 1.5vw, 1.4rem);
+    }
+
+    /* Row 1: the line + dots */
+    .s2-spec-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 16px; /* enough for the largest dot (14px) + glow */
+    }
+    .s2-spec-line {
+      position: absolute;
+      left: 0; right: 0;
+      top: 50%;
+      height: 1.5px;
+      background: linear-gradient(to right, var(--gray-300) 0%, var(--super-blue) 50%, var(--gray-300) 100%);
+      transform: translateY(-50%);
+      z-index: 0;
+    }
+    .s2-spec-dots {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      padding: 0 5px;
+    }
+    .s2-spec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gray-300);
+      flex-shrink: 0;
+    }
+    .s2-spec-dot.active {
+      width: 14px;
+      height: 14px;
+      background: var(--super-blue);
+      box-shadow: 0 0 0 3px rgba(35,108,255,0.18);
+    }
+
+    /* Row 2: labels beneath the bar */
+    .s2-spec-labels {
+      display: flex;
+      margin-top: 0.45rem;
+    }
+    .s2-spec-node {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      text-align: center;
+    }
+    .s2-spec-label {
+      font-family: var(--display);
+      font-size: clamp(0.65rem, 1vw, 0.78rem);
+      font-weight: 800;
+      color: var(--gray-500);
+      line-height: 1.2;
+    }
+    .s2-spec-node.active .s2-spec-label { color: var(--super-blue); }
+    .s2-spec-sub {
+      font-family: var(--body);
+      font-size: clamp(0.56rem, 0.82vw, 0.66rem);
+      color: var(--gray-400);
+      line-height: 1.35;
+    }
+    .s2-spec-node.active .s2-spec-sub { color: rgba(35,108,255,0.7); font-weight: 600; }
+
+    /* Pull quote — bordered, Swiss */
+    .s2-quote {
+      border-left: 4px solid var(--super-blue);
+      padding-left: 1em;
+    }
+
+    .s2-quote-text {
+      font-family: var(--display);
+      font-size: var(--h3-size);
+      font-weight: 900;
+      font-style: italic;
+      color: var(--midnight);
+      line-height: 1.2;
+    }
+
+    .s2-quote-attr {
+      display: block;
+      font-family: var(--body);
+      font-size: var(--small-size);
+      font-weight: 400;
+      color: var(--gray-500);
+      margin-top: 0.4em;
+      font-style: normal;
+    }
+
+    /* =============================================================
+       SLIDE 03 — WHY HTML WORKS
+       Pale blue, 3×2 Swiss grid: cells defined by rules, not cards
+       ============================================================= */
+    /* === SLIDE 3: REDESIGNED GRID === */
+    .swiss-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      margin-top: var(--egap);
+      max-width: min(960px, 98%);
+      border: 1.5px solid rgba(13,38,68,0.18);
+    }
+
+    .scell {
+      position: relative;
+      padding: clamp(0.9rem, 1.8vw, 1.5rem) clamp(0.8rem, 1.5vw, 1.2rem);
+      border-bottom: 1.5px solid rgba(13,38,68,0.18);
+      border-right: 1.5px solid rgba(13,38,68,0.18);
+      overflow: hidden;
+      cursor: default;
+    }
+    /* remove redundant right border on last column */
+    .scell:nth-child(3n) { border-right: none; }
+    /* bottom row: no bottom border */
+    .scell:nth-child(n+4) { border-bottom: none; }
+
+    /* Per-cell numeral watermark (data-num attribute) */
+    .scell::before {
+      content: attr(data-num);
+      position: absolute;
+      top: -0.06em;
+      right: 0.15em;
+      font-family: var(--display);
+      font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+      font-weight: 900;
+      color: rgba(13,38,68,0.055);
+      line-height: 1;
+      pointer-events: none;
+      transition: color 0.35s var(--ease);
+      z-index: 0;
+    }
+
+    /* Super Blue fill sweeps up from bottom on hover */
+    .scell::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--super-blue);
+      transform: translateY(101%);
+      transition: transform 0.38s var(--ease);
+      z-index: 0;
+    }
+    .scell:hover::after { transform: translateY(0); }
+
+    /* All cell children sit above the fill layer */
+    .scell > * { position: relative; z-index: 1; }
+
+    /* Watermark lightens on hover (sits above fill via z-index) */
+    .scell:hover::before { color: rgba(255,255,255,0.10); z-index: 1; }
+
+    /* Hover text inversion */
+    .scell:hover .scell-title { color: var(--white); }
+    .scell:hover .scell-body  { color: rgba(255,255,255,0.82); }
+    .scell:hover .scell-icon  { transform: scale(1.18) translateY(-1px); color: var(--white); }
+
+    /* Cell 01 — AI-native: glow pulse on icon */
+    .scell[data-num="01"]:hover .scell-icon {
+      animation: iconGlow 1.2s ease-in-out infinite;
+    }
+    @keyframes iconGlow {
+      0%, 100% { text-shadow: 0 0 0 transparent; }
+      50%       { text-shadow: 0 0 14px rgba(255,255,255,0.8); }
+    }
+
+    /* Cell 04 — Motion: rotate + scale combo */
+    .scell[data-num="04"]:hover .scell-icon {
+      transform: rotate(20deg) scale(1.25);
+      animation: none;
+    }
+
+    /* Cell 05 — Edit: blinking cursor after title */
+    .scell[data-num="05"]:hover .scell-title::after {
+      content: '|';
+      margin-left: 2px;
+      animation: blink 0.9s step-start infinite;
+      color: rgba(255,255,255,0.8);
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* Staggered entrance: applied via inline transition-delay on each .scell.reveal */
+    .scell.reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    }
+    .slide.visible .scell.reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scell-icon {
+      display: block;
+      width: clamp(1.4rem, 2.4vw, 2rem);
+      height: clamp(1.4rem, 2.4vw, 2rem);
+      margin-bottom: clamp(0.3rem, 0.7vw, 0.6rem);
+      color: var(--midnight);
+      transition: transform 0.3s var(--ease), color 0.35s var(--ease);
+    }
+    .scell-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scell-title {
+      font-family: var(--display);
+      font-size: clamp(0.9rem, 1.55vw, 1.15rem);
+      font-weight: 900;
+      color: var(--midnight);
+      margin-bottom: 0.3em;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      transition: color 0.35s var(--ease);
+    }
+
+    .scell-body {
+      font-family: var(--body);
+      font-size: clamp(0.72rem, 1.1vw, 0.86rem);
+      color: var(--gray-700);
+      line-height: 1.5;
+      transition: color 0.35s var(--ease);
+    }
+
+    /* Problem grid: coral sweep instead of Super Blue */
+    .prob-grid .prob-cell::after { background: var(--coral); }
+    .prob-grid .prob-cell:hover .scell-title { color: var(--white); }
+    .prob-grid .prob-cell:hover .scell-body  { color: rgba(255,255,255,0.82); }
+    .prob-grid .prob-cell:hover .scell-icon  { color: var(--white); }
+    .prob-grid .prob-cell::before            { color: rgba(255,107,107,0.07); }
+    .prob-grid .prob-cell:hover::before      { color: rgba(255,255,255,0.10); z-index: 1; }
+
+    .s3-heading {
+      font-family: var(--display);
+      font-size: clamp(1.6rem, 3.6vw, 2.8rem);
+      font-weight: 900;
+      color: var(--midnight);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: var(--egap);
+    }
+
+    .s3-callout {
+      display: flex;
+      align-items: flex-start;
+      gap: clamp(0.6rem, 1.5vw, 1.5rem);
+      font-family: var(--body);
+      font-size: var(--small-size);
+      color: var(--navy);
+      max-width: min(900px, 98%);
+      padding-top: var(--egap);
+      margin-top: var(--egap);
+      border-top: 1px solid rgba(13,38,68,0.15);
+      opacity: 0.88;
+      line-height: 1.45;
+    }
+
+    /* Callout: left = workshop text caption, right = full workshop image */
+    .s3-workshop-text { flex: 1; min-width: 0; }
+    .s3-workshop-source {
+      font-weight: 700;
+      color: var(--super-blue);
+      font-size: 0.8em;
+      letter-spacing: 0.04em;
+      display: block;
+      margin-bottom: 0.25em;
+    }
+    .s3-workshop-img {
+      flex-shrink: 0;
+      width: auto;
+      height: auto;
+      max-height: min(22vh, 160px);
+      max-width: 52%;
+      display: block;
+      border: 1px solid rgba(13,38,68,0.18);
+      box-shadow: 0 2px 10px rgba(13,38,68,0.12);
+      object-fit: contain;
+      object-position: top left;
+      cursor: zoom-in;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .s3-workshop-img:hover {
+      box-shadow: 0 4px 18px rgba(13,38,68,0.22);
+      transform: scale(1.015);
+    }
+
+    /* ── Lightbox overlay ── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 99000;
+      background: rgba(13,38,68,0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s var(--ease);
+      cursor: zoom-out;
+    }
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border: 2px solid rgba(255,255,255,0.15);
+      box-shadow: 0 12px 48px rgba(0,0,0,0.5);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: clamp(12px, 2vh, 24px);
+      right: clamp(16px, 2vw, 28px);
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.7);
+      font-size: 2rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: color 0.15s;
+      z-index: 1;
+    }
+    .lightbox-close:hover { color: var(--white); }
+
+    /* =============================================================
+       SLIDES 04 & 06 — DEMO BLEEDS (full Super Blue)
+       White Archivo 900 type, coral live dot, terminal animation
+       ============================================================= */
+    .live-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--coral);
+      animation: pulse-dot 1.6s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,107,107,0.45); }
+      60%       { opacity: 0.7; box-shadow: 0 0 0 6px rgba(255,107,107,0); }
+    }
+
+    .demo-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.6em;
+      margin-bottom: var(--egap);
+    }
+
+    .demo-eyebrow-text {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+    }
+
+    .demo-title {
+      font-family: var(--display);
+      font-size: var(--title-size);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-bottom: clamp(0.4rem, 1vw, 0.75rem);
+    }
+
+    .demo-title sub {
+      font-size: 0.5em;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0;
+      font-weight: 700;
+      vertical-align: baseline;
+      margin-left: 0.15em;
+    }
+
+    .demo-context {
+      font-family: var(--body);
+      font-size: var(--body-size);
+      color: rgba(255,255,255,0.85);
+      margin-bottom: var(--gap);
+      line-height: 1.5;
+      max-width: 58ch;
+    }
+
+    .demo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.25rem, 0.65vw, 0.5rem);
+      margin-bottom: var(--gap);
+    }
+
+    .demo-list li {
+      font-family: var(--body);
+      font-size: var(--body-size);
+      color: rgba(255,255,255,0.85);
+      display: flex;
+      align-items: baseline;
+      gap: 0.65em;
+    }
+
+    .demo-list li::before {
+      content: '—';
+      color: rgba(255,255,255,0.35);
+      font-family: var(--display);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Bonus act label (slide 6) */
+    .s8-links {
+      display: flex;
+      gap: clamp(0.8rem, 2vw, 1.6rem);
+      margin-top: clamp(0.6rem, 1.2vw, 1rem);
+      flex-wrap: wrap;
+    }
+    .s8-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45em;
+      font-family: var(--mono);
+      font-size: clamp(0.7rem, 1.1vw, 0.85rem);
+      color: rgba(255,255,255,0.72);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.25);
+      padding-bottom: 0.1em;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .s8-link:hover { color: var(--white); border-color: rgba(255,255,255,0.7); }
+    .s8-link svg { flex-shrink: 0; opacity: 0.7; }
+    .s8-link:hover svg { opacity: 1; }
+
+    .bonus-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+      font-family: var(--display);
+      font-size: var(--small-size);
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--coral);
+      border: 2px solid var(--coral);
+      padding: 0.3em 0.75em;
+      margin-bottom: var(--egap);
+    }
+
+    /* Terminal */
+    .terminal {
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: clamp(0.5rem, 1.1vw, 0.9rem);
+      font-family: var(--mono);
+      font-size: clamp(0.6rem, 0.95vw, 0.78rem);
+      max-width: min(420px, 90%);
+    }
+
+    .t-dots {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 0.55rem;
+    }
+
+    .t-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .t-dot:nth-child(1) { background: #FF5F57; }
+    .t-dot:nth-child(2) { background: #FFBD2E; }
+    .t-dot:nth-child(3) { background: #28CA41; }
+
+    .t-line { color: rgba(255,255,255,0.65); line-height: 1.65; }
+    .t-line .tp  { color: var(--ice-blue); }
+    .t-line .tc  { color: var(--white); }
+    .t-line .tco { color: rgba(255,255,255,0.28); }
+    .t-line .tok { color: #28CA41; }
+
+    .t-cursor {
+      display: inline-block;
+      width: 6px; height: 0.88em;
+      background: rgba(255,255,255,0.75);
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* =============================================================
+       SLIDE 05 — PM WINS
+       White, two-column: headline left, numbered win list right
+       ============================================================= */
+    .s5-cols {
+      display: flex;
+      align-items: flex-start;
+      gap: clamp(1.5rem, 4vw, 4rem);
+    }
+
+    .s5-left {
+      flex-shrink: 0;
+      width: clamp(180px, 28vw, 260px);
+    }
+
+    .s5-title {
+      font-family: var(--display);
+      font-size: var(--h2-size);
+      font-weight: 900;
+      color: var(--midnight);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin-bottom: var(--gap);
+    }
+
+    /* Candid note — midnight box, no radius */
+    .candid {
+      background: var(--midnight);
+      color: var(--ice-blue);
+      padding: 0.65em 0.9em;
+      font-family: var(--body);
+      font-size: var(--small-size);
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5em;
+      line-height: 1.45;
+    }
+
+    .s5-right { flex: 1; min-width: 0; }
+
+    .s5-win {
+      display: flex;
+      gap: 0.85em;
+      padding: clamp(0.45rem, 0.9vw, 0.75rem) 0 clamp(0.45rem, 0.9vw, 0.75rem) 1rem;
+      border-bottom: 1px solid var(--gray-300);
+      position: relative;
+      transition: border-bottom-color 0.2s ease;
+    }
+
+    .s5-win:last-child { border-bottom: none; }
+
+    /* Accent bar: sits in the 1rem left indent, never overlaps the number */
+    .s5-win::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--super-blue);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.2s ease;
+    }
+
+    .s5-win:hover::before { transform: scaleY(1); }
+    .s5-win:hover { border-bottom-color: var(--super-blue); }
+
+    .s5-win-num {
+      font-family: var(--display);
+      font-size: var(--small-size);
+      font-weight: 900;
+      color: var(--super-blue);
+      flex-shrink: 0;
+      padding-top: 0.1em;
+      min-width: 2em;
+    }
+
+    .s5-win-title {
+      font-family: var(--display);
+      font-size: var(--body-size);
+      font-weight: 800;
+      color: var(--midnight);
+      margin-bottom: 0.15em;
+      line-height: 1.2;
+    }
+
+    .s5-win-desc {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      color: var(--gray-700);
+      line-height: 1.45;
+    }
+
+    /* =============================================================
+       SLIDE 07 — CLOSE
+       White, strong type, two bordered columns, CTA block
+       ============================================================= */
+    .s7-kicker {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--super-blue);
+      margin-bottom: var(--egap);
+    }
+
+    .s7-title {
+      font-family: var(--display);
+      font-size: var(--h2-size);
+      font-weight: 900;
+      color: var(--midnight);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin-bottom: var(--gap);
+    }
+
+    .close-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: clamp(0.8rem, 2vw, 2rem);
+      margin-bottom: var(--gap);
+      max-width: min(980px, 98%);
+    }
+
+    .close-col { border-top: 3px solid var(--super-blue); padding-top: var(--egap); }
+
+    .close-col-h {
+      font-family: var(--display);
+      font-size: var(--body-size);
+      font-weight: 900;
+      color: var(--midnight);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--egap);
+    }
+
+    /* "Bonus" second column label */
+    .close-col-h .bonus-mark {
+      font-size: 0.75em;
+      color: var(--coral);
+      font-weight: 700;
+    }
+
+    .close-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35em;
+    }
+
+    .close-list li {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      color: var(--gray-700);
+      display: flex;
+      align-items: baseline;
+      gap: 0.5em;
+      line-height: 1.4;
+    }
+
+    .close-list li::before {
+      content: '—';
+      color: var(--super-blue);
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: 0.9em;
+      flex-shrink: 0;
+    }
+
+    /* CTA block — Super Blue, sharp corners */
+    .s7-cta {
+      background: var(--super-blue);
+      color: var(--white);
+      padding: clamp(0.75rem, 1.5vw, 1.25rem) clamp(1rem, 2vw, 1.75rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      max-width: min(820px, 95%);
+    }
+
+    .s7-cta-text {
+      font-family: var(--display);
+      font-size: var(--body-size);
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .s7-cta-sub {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      color: var(--ice-blue);
+      margin-top: 0.2em;
+    }
+
+    .s7-github-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.6);
+      color: var(--white);
+      text-decoration: none;
+      padding: clamp(0.5rem, 1vw, 0.75rem) clamp(0.75rem, 1.5vw, 1.1rem);
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .s7-github-btn:hover { background: rgba(255,255,255,0.22); }
+    .s7-github-btn-label {
+      font-family: var(--display);
+      font-size: clamp(0.62rem, 1.1vw, 0.82rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .s7-github-btn-url {
+      font-family: var(--mono);
+      font-size: clamp(0.5rem, 0.8vw, 0.65rem);
+      color: var(--ice-blue);
+      white-space: nowrap;
+    }
+
+    /* Copy-as-prompt button */
+    .s7-copy-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.0);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 6px;
+      padding: clamp(0.45rem, 0.9vw, 0.75rem) clamp(0.7rem, 1.4vw, 1.1rem);
+      cursor: pointer;
+      color: var(--white);
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .s7-copy-btn:hover { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.6); }
+    .s7-copy-btn.copied { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.8); }
+    .s7-copy-btn-label {
+      font-family: var(--display);
+      font-size: clamp(0.62rem, 1.1vw, 0.82rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .s7-copy-btn-sub {
+      font-family: var(--body);
+      font-size: clamp(0.5rem, 0.8vw, 0.65rem);
+      color: var(--ice-blue);
+      white-space: nowrap;
+    }
+
+    .s7-arrow {
+      font-family: var(--display);
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: 900;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+
+    /* =============================================================
+       INLINE EDITING
+       Hover top-left corner or press E to activate.
+       Ctrl/Cmd+S to save.
+       ============================================================= */
+    .edit-hotzone {
+      position: fixed; top: 0; left: 0;
+      width: 80px; height: 80px;
+      z-index: 10000;
+      cursor: pointer;
+    }
+
+    #editToggle {
+      position: fixed;
+      top: 14px; left: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 10001;
+      background: var(--super-blue);
+      color: var(--white);
+      border: none;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-family: var(--body);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #editToggle.show,
+    #editToggle.active { opacity: 1; pointer-events: auto; }
+    #editToggle.active  { background: var(--green); }
+
+    .edit-mode-active [contenteditable="true"] {
+      outline: 2px dashed rgba(35,108,255,0.5);
+      outline-offset: 2px;
+    }
+
+    #saveNotif {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--midnight);
+      color: var(--white);
+      padding: 8px 16px;
+      font-size: 13px;
+      font-family: var(--body);
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 10002;
+      pointer-events: none;
+    }
+
+    #saveNotif.show { opacity: 1; }
+
+    /* === INTUIT LOGO — fixed bottom-left, adapts to blue slides === */
+    .intuit-logo {
+      position: fixed;
+      bottom: clamp(14px, 2.8vh, 26px);
+      left: clamp(18px, 3vw, 40px);
+      z-index: 1001;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .intuit-logo-svg {
+      height: clamp(16px, 2.4vh, 22px);
+      width: auto;
+      display: block;
+      transition: filter 0.35s ease, opacity 0.35s ease;
+    }
+
+    .intuit-logo-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--gray-300);
+      transition: background 0.35s ease;
+    }
+
+    .intuit-logo-label {
+      font-family: var(--body);
+      font-size: clamp(0.48rem, 0.7vw, 0.6rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray-500);
+      transition: color 0.35s ease;
+    }
+
+    /* On blue-background slides — logo inverts to white */
+    body.slide-is-blue .intuit-logo-svg {
+      filter: brightness(0) invert(1);
+      opacity: 0.8;
+    }
+    body.slide-is-blue .intuit-logo-divider {
+      background: rgba(255,255,255,0.22);
+    }
+    body.slide-is-blue .intuit-logo-label {
+      color: rgba(255,255,255,0.45);
+    }
+
+    /* ============================================================
+       CHATBOT WIDGET
+       Floating toggle (bottom-right) + slide-up panel.
+       Press C to open/close. Follows Swiss/Intuit design.
+       ============================================================ */
+
+    /* Wrapper — keeps toggle + panel co-located */
+    .chat-widget {
+      position: fixed;
+      bottom: clamp(18px, 3.5vh, 36px);
+      right: clamp(18px, 3.5vw, 40px);
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    /* Chat panel — hidden by default, slides up on open */
+    .chat-panel {
+      width: clamp(300px, 30vw, 400px);
+      height: clamp(400px, 55vh, 560px);
+      background: #FDFAF5;
+      border-top: 3px solid var(--super-blue);
+      box-shadow: 0 8px 32px rgba(13,38,68,0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      /* hidden state */
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+    .chat-panel.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: all;
+    }
+
+    /* Panel header */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-300);
+      flex-shrink: 0;
+    }
+    .chat-header-title {
+      font-family: var(--body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--super-blue);
+    }
+    .chat-header-sub {
+      font-family: var(--body);
+      font-size: 0.6rem;
+      color: var(--gray-500);
+      margin-top: 1px;
+    }
+    .chat-static-notice {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 6px;
+      padding: 0.65rem 0.75rem;
+      margin: 0.5rem 0.75rem 0;
+      font-size: 0.75rem;
+      color: #92400e;
+      line-height: 1.45;
+    }
+    .chat-static-notice svg { flex-shrink: 0; margin-top: 1px; color: #d97706; }
+    .chat-static-notice code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 3px; font-size: 0.9em; }
+
+    .chat-close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--gray-500);
+      font-size: 1.1rem;
+      line-height: 1;
+      padding: 2px 4px;
+      transition: color 0.15s;
+    }
+    .chat-close-btn:hover { color: var(--midnight); }
+
+    /* Messages area */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+      background: #FDFAF5;
+    }
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 2px; }
+
+    /* Message bubbles */
+    .msg {
+      max-width: 90%;
+      padding: 9px 12px;
+      font-family: var(--body);
+      font-size: clamp(0.72rem, 1.1vw, 0.84rem);
+      line-height: 1.6;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: var(--super-blue);
+      color: var(--white);
+    }
+    .msg-ai {
+      align-self: flex-start;
+      background: var(--white);
+      color: var(--midnight);
+      border: 1px solid var(--gray-300);
+      border-left: 3px solid var(--super-blue);
+    }
+    /* Markdown elements inside AI bubbles */
+    .msg-ai strong { font-weight: 700; color: var(--midnight); }
+    .msg-ai em     { font-style: italic; }
+    .msg-ai .md-code {
+      font-family: var(--mono);
+      font-size: 0.82em;
+      background: var(--gray-100);
+      border: 1px solid var(--gray-300);
+      padding: 1px 4px;
+      border-radius: 2px;
+      color: var(--navy);
+    }
+    .msg-ai .md-ul {
+      margin: 4px 0 4px 14px;
+      list-style: disc;
+      display: block;
+    }
+    .msg-ai .md-ul li { margin: 2px 0; }
+    .msg-ai .md-h2 {
+      font-family: var(--display);
+      font-size: 0.9em;
+      font-weight: 800;
+      color: var(--midnight);
+      margin: 6px 0 2px;
+    }
+    .msg-ai .md-h3 {
+      font-family: var(--display);
+      font-size: 0.82em;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 4px 0 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .msg-ai .md-p { margin: 3px 0; }
+    .msg-error {
+      align-self: flex-start;
+      background: rgba(255,107,107,0.08);
+      color: #c0392b;
+      border-left: 3px solid var(--coral);
+      font-size: 0.72rem;
+    }
+
+    /* Thinking / streaming indicator */
+    .msg-thinking {
+      align-self: flex-start;
+      background: var(--white);
+      border: 1px solid var(--gray-300);
+      border-left: 3px solid var(--super-blue);
+      padding: 11px 14px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .msg-thinking span {
+      display: block;
+      width: 5px; height: 5px;
+      background: var(--sky-blue);
+      border-radius: 50%;
+      animation: chatDot 1.1s ease-in-out infinite;
+    }
+    .msg-thinking span:nth-child(2) { animation-delay: 0.18s; }
+    .msg-thinking span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes chatDot {
+      0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+      40%            { opacity: 1;    transform: translateY(-3px); }
+    }
+
+    /* Input row */
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--gray-300);
+      background: var(--white);
+      flex-shrink: 0;
+    }
+    .chat-input {
+      flex: 1;
+      background: var(--gray-100);
+      border: 1px solid var(--gray-300);
+      border-radius: 2px;
+      color: var(--midnight);
+      font-family: var(--body);
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .chat-input::placeholder { color: var(--gray-500); }
+    .chat-input:focus { border-color: var(--super-blue); background: var(--white); }
+    .chat-send-btn {
+      background: var(--super-blue);
+      border: none;
+      border-radius: 2px;
+      color: var(--white);
+      cursor: pointer;
+      width: 34px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s;
+      flex-shrink: 0;
+    }
+    .chat-send-btn:hover  { opacity: 0.85; }
+    .chat-send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Toggle button */
+    .chat-toggle-btn {
+      width: 42px; height: 42px;
+      background: var(--midnight);
+      border: 1.5px solid var(--super-blue);
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.15s;
+      flex-shrink: 0;
+    }
+    .chat-toggle-btn:hover  { background: var(--super-blue); }
+    .chat-toggle-btn.active { background: var(--super-blue); border-color: var(--super-blue); }
+    .chat-toggle-btn svg { width: 18px; height: 18px; }
+
+    /* On blue slides — toggle inverts so it stays visible */
+    body.slide-is-blue .chat-toggle-btn {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.5);
+    }
+    body.slide-is-blue .chat-toggle-btn.active {
+      background: var(--white);
+      border-color: var(--white);
+    }
+    body.slide-is-blue .chat-toggle-btn.active svg { color: var(--super-blue); }
+
+    /* Hide chatbot in print */
+    @media print { .chat-widget { display: none !important; } }
+
+    /* Print / PDF export — one slide per page */
+    @media print {
+      html { scroll-snap-type: none; }
+      .slide {
+        page-break-after: always;
+        height: 100vh;
+      }
+      .nav-dots, .keyboard-hint, .progress-bar,
+      .edit-hotzone, #editToggle, #saveNotif,
+      .intuit-logo { display: none !important; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       VISUAL PANELS — slide 1, slide 2, slide 5
+       ═══════════════════════════════════════════════════════════════ */
+
+    /* === SLIDE 1: TWO-COLUMN + ANIMATED CODE→DECK PANEL === */
+    #slide-1 .sc {
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(1.5rem, 3.5vw, 3.5rem);
+    }
+
+    .s1-content { flex: 0 1 56%; min-width: 0; }
+
+    .s1-visual {
+      flex: 0 0 38%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(0.55rem, 1vw, 0.85rem);
+      min-width: 0;
+    }
+
+    /* Big < / > bracket */
+    .s1v-brackets {
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(2.4rem, 5.5vw, 4.5rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--super-blue);
+      opacity: 0;
+      transform: translateY(-12px);
+      transition: opacity 0.6s var(--ease) 0.3s, transform 0.6s var(--ease) 0.3s;
+    }
+    .slide.visible .s1v-brackets { opacity: 1; transform: translateY(0); }
+    .s1v-slash { color: var(--coral); }
+
+    /* Animated code lines */
+    .s1v-code { display: flex; flex-direction: column; gap: 5px; width: 90%; }
+
+    .s1v-line {
+      height: 3px;
+      background: var(--ice-blue);
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+    .s1v-l1 { width: 72%; }
+    .s1v-l2 { width: 46%; }
+    .s1v-l3 { width: 61%; }
+    .s1v-l4 { width: 37%; }
+    .s1v-l5 { width: 55%; }
+
+    .slide.visible .s1v-l1 { transform: scaleX(1); transition: transform 0.45s var(--ease) 0.50s; }
+    .slide.visible .s1v-l2 { transform: scaleX(1); transition: transform 0.45s var(--ease) 0.63s; }
+    .slide.visible .s1v-l3 { transform: scaleX(1); transition: transform 0.45s var(--ease) 0.76s; }
+    .slide.visible .s1v-l4 { transform: scaleX(1); transition: transform 0.45s var(--ease) 0.89s; }
+    .slide.visible .s1v-l5 { transform: scaleX(1); transition: transform 0.45s var(--ease) 1.02s; }
+
+    /* Down arrow */
+    .s1v-arrow {
+      font-family: var(--display);
+      font-size: clamp(1rem, 1.8vw, 1.5rem);
+      font-weight: 900;
+      color: var(--midnight);
+      opacity: 0;
+      transition: opacity 0.35s ease 1.08s;
+    }
+    .slide.visible .s1v-arrow { opacity: 0.35; }
+
+    /* Stacked slide-deck */
+    .s1v-deck { position: relative; width: 78%; height: clamp(55px, 9vh, 85px); }
+
+    .s1v-card {
+      position: absolute;
+      width: 88%;
+      height: clamp(48px, 8vh, 74px);
+      border: 1.5px solid;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      padding: clamp(5px, 0.7vw, 8px);
+    }
+    .s1v-card--c { border-color: var(--ice-blue);   transform: translate(8px, 7px);   transition-delay: 1.28s; }
+    .s1v-card--b { border-color: var(--light-blue); transform: translate(4px, 3.5px); transition-delay: 1.18s; }
+    .s1v-card--a { border-color: var(--super-blue); border-width: 2px; transform: translate(0,0); transition-delay: 1.08s; }
+
+    .slide.visible .s1v-card { opacity: 1; }
+
+    .s1v-dline {
+      height: 2.5px;
+      background: var(--super-blue);
+      transform-origin: left;
+      transform: scaleX(0);
+      margin-bottom: clamp(4px, 0.55vw, 5px);
+    }
+    .s1v-dl1 { width: 55%; }
+    .s1v-dl2 { width: 85%; }
+    .s1v-dl3 { width: 68%; }
+    .slide.visible .s1v-dl1 { transform: scaleX(1); transition: transform 0.35s var(--ease) 1.38s; }
+    .slide.visible .s1v-dl2 { transform: scaleX(1); transition: transform 0.35s var(--ease) 1.50s; }
+    .slide.visible .s1v-dl3 { transform: scaleX(1); transition: transform 0.35s var(--ease) 1.62s; }
+
+    /* === SLIDE 2: ANTHROPIC ARTICLE REFERENCE CARD === */
+    /* === SLIDE 2: RIGHT COLUMN SPLIT (text | image) === */
+    .s2-right {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: row;
+      gap: clamp(1.2rem, 3vw, 2.5rem);
+      align-items: flex-start;
+    }
+
+    .s2-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .s2-img-panel {
+      flex: 1.2;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: clamp(0.3rem, 0.6vw, 0.5rem);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s var(--ease) 0.45s, transform 0.6s var(--ease) 0.45s;
+    }
+    .slide.visible .s2-img-panel { opacity: 1; transform: translateY(0); }
+
+    .s2-big-img {
+      width: 100%;
+      height: auto;
+      max-height: clamp(100px, 18vh, 160px);
+      object-fit: contain;
+      object-position: top left;
+      display: block;
+      border: 1.5px solid var(--gray-300);
+      box-shadow: 0 2px 12px rgba(13,38,68,0.08);
+      opacity: 0.92;
+    }
+
+    .s2-ref-img {
+      width: auto;
+      max-width: 42%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--gray-200);
+      border-radius: 4px;
+      opacity: 0.9;
+    }
+
+    .s2-img-source {
+      font-family: var(--body);
+      font-size: clamp(0.48rem, 0.68vw, 0.58rem);
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--super-blue);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .s2-img-quote {
+      font-family: var(--body);
+      font-size: clamp(0.6rem, 0.85vw, 0.74rem);
+      font-style: italic;
+      color: var(--midnight);
+      line-height: 1.44;
+      opacity: 0.8;
+    }
+
+    /* === SLIDE 5: TIME-SAVINGS METRIC BARS === */
+    .s5-metric {
+      margin-top: var(--gap);
+      width: 100%;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.5s var(--ease) 0.6s, transform 0.5s var(--ease) 0.6s;
+    }
+    .slide.visible .s5-metric { opacity: 1; transform: translateX(0); }
+
+    .s5m-label {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gray-500);
+      margin-bottom: clamp(0.35rem, 0.6vw, 0.5rem);
+    }
+
+    .s5m-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.35rem, 0.7vw, 0.55rem);
+      margin-bottom: clamp(0.3rem, 0.5vw, 0.4rem);
+    }
+
+    .s5m-tag {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      font-weight: 700;
+      color: var(--midnight);
+      flex: 0 0 auto;
+      width: clamp(36px, 4.5vw, 48px);
+      text-align: right;
+      letter-spacing: 0.02em;
+    }
+
+    .s5m-track {
+      flex: 1;
+      height: 5px;
+      background: var(--gray-100);
+      overflow: hidden;
+    }
+
+    .s5m-fill {
+      height: 100%;
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+    .slide.visible .s5m-fill--before {
+      transform: scaleX(1);
+      transition: transform 0.65s var(--ease) 0.80s;
+    }
+    .slide.visible .s5m-fill--after {
+      transform: scaleX(1);
+      transition: transform 0.35s var(--ease) 1.00s;
+    }
+
+    .s5m-fill--before { background: var(--coral);      width: 74%; }
+    .s5m-fill--after  { background: var(--super-blue); width: 5%; }
+
+    .s5m-value {
+      font-family: var(--display);
+      font-size: var(--small-size);
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+    .s5m-value--before { color: var(--coral); }
+    .s5m-value--after  { color: var(--super-blue); }
+
+    .s5m-note {
+      font-family: var(--body);
+      font-size: var(--small-size);
+      color: var(--gray-500);
+      margin-top: clamp(0.25rem, 0.4vw, 0.35rem);
+      line-height: 1.35;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Progress bar -->
+  <div class="progress-bar" id="progressBar" role="progressbar"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+
+  <!-- Nav dots -->
+  <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+
+  <!-- Intuit logo — fixed bottom-left, single instance for all slides -->
+  <div class="intuit-logo" aria-label="Intuit">
+    <svg class="intuit-logo-svg" viewBox="0 0 353 75" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M180.961 43.2127C180.961 61.0353 195.229 74.0614 213.35 74.0614C231.471 74.0614 245.75 61.0552 245.75 43.2127V2.30343H228.194V41.113C228.194 50.7259 221.77 57.1743 213.301 57.1743C204.831 57.1743 198.407 50.7259 198.407 41.113V2.30343H180.871L180.961 43.2127Z" fill="#236CFF"/>
+      <path d="M292.656 18.7229H313.597V72.6384H331.142V18.7229H352.073V2.30343H292.656V18.7229Z" fill="#236CFF"/>
+      <path d="M281.316 2.30343H263.771V72.6384H281.316V2.30343Z" fill="#236CFF"/>
+      <path d="M110.076 18.7229H131.016V72.6384H148.562V18.7229H169.493V2.30343H110.076V18.7229Z" fill="#236CFF"/>
+      <path d="M18.0307 2.30343H0.485626V72.6384H18.0307V37.4709V2.30343Z" fill="#236CFF"/>
+      <path d="M100.841 31.729C100.841 13.9065 86.5629 0.880356 68.4419 0.880356C50.3209 0.880356 36.0426 13.8865 36.0426 31.729V72.6383H53.5877V33.8287C53.5877 24.2159 60.0219 17.7675 68.4817 17.7675C76.9414 17.7675 83.3756 24.2159 83.3756 33.8287V72.6383H100.921L100.841 31.729Z" fill="#236CFF"/>
+    </svg>
+    <div class="intuit-logo-divider"></div>
+    <span class="intuit-logo-label">PM Innovation / Harvest Forum &bull; Yenkai Huang &bull; 2026</span>
+  </div>
+
+  <!-- Keyboard hint -->
+  <div class="keyboard-hint" aria-hidden="true">
+    <span class="key">←</span><span class="key">→</span> navigate &nbsp;|&nbsp;
+    <span class="key">E</span> edit &nbsp;|&nbsp; <span class="key">⌘S</span> save
+  </div>
+
+  <!-- Inline edit controls -->
+  <div class="edit-hotzone" id="editHotzone" aria-hidden="true"></div>
+  <button id="editToggle" title="Toggle inline edit (E)">✏ Edit</button>
+  <div id="saveNotif" role="status" aria-live="polite">Saved ✓</div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 01 — HOOK
+       "This deck is the demo."
+       White canvas, Archivo 900, anchor numeral top-right, I-beam left
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="slide bg-white" id="slide-1" aria-label="HTML is a PM Superpower">
+
+    <div class="i-beam i-beam--blue"></div>
+
+    <!-- Swiss structural numeral — behind all content -->
+    <div class="numeral numeral--tr" aria-hidden="true">01</div>
+
+    <div class="sc">
+
+      <!-- Left: headline content -->
+      <div class="s1-content">
+        <p class="s1-eyebrow reveal">PM Innovation / Harvest Forum &bull; Yenkai Huang &bull; 2026</p>
+
+        <div class="rule reveal"></div>
+
+        <h1 class="s1-title reveal">
+          AI speaks <em>.md</em><br>Humans read in <span class="s1-html-highlight">.html</span>
+        </h1>
+
+        <p class="s1-sub reveal">
+          LLMs generate markdown naturally. Your audience expects
+          visual, interactive, animated content. The PM's job: bridge
+          the gap. The medium: HTML.
+        </p>
+
+        <div class="s1-tags reveal">
+          <span class="s1-tag">⚡ Single file</span>
+          <span class="s1-tag">✏ Live editable</span>
+          <span class="s1-tag">📄 PDF on demand</span>
+          <span class="s1-tag">→ Use arrow keys</span>
+        </div>
+      </div>
+
+      <!-- Right: animated code → deck illustration -->
+      <div class="s1-visual" aria-hidden="true">
+        <div class="s1v-brackets">&lt;<span class="s1v-slash">/</span>&gt;</div>
+        <div class="s1v-code">
+          <div class="s1v-line s1v-l1"></div>
+          <div class="s1v-line s1v-l2"></div>
+          <div class="s1v-line s1v-l3"></div>
+          <div class="s1v-line s1v-l4"></div>
+          <div class="s1v-line s1v-l5"></div>
+        </div>
+        <div class="s1v-arrow">↓</div>
+        <div class="s1v-deck">
+          <div class="s1v-card s1v-card--c"></div>
+          <div class="s1v-card s1v-card--b"></div>
+          <div class="s1v-card s1v-card--a">
+            <div class="s1v-dline s1v-dl1"></div>
+            <div class="s1v-dline s1v-dl2"></div>
+            <div class="s1v-dline s1v-dl3"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <span class="smeta">01 / 09</span>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 02 — THE BRIDGE
+       PM connects LLM-native format to human-presentable format.
+       Editorial two-column: "02" numeral left, content right.
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="slide bg-white" id="slide-2" aria-label="PMs bridge LLMs to human-ready format">
+
+    <div class="i-beam i-beam--blue"></div>
+
+    <div class="sc">
+      <div class="s2-cols">
+
+        <!-- Left column: large numeral + vertical label -->
+        <div class="s2-left reveal">
+          <div class="s2-num">02</div>
+          <div class="s2-vert">The Bridge</div>
+        </div>
+
+        <!-- Right column: text on left, Anthropic article image on right -->
+        <div class="s2-right">
+
+          <!-- Text -->
+          <div class="s2-text">
+            <p class="label reveal">The Bridge</p>
+
+            <h2 class="s2-statement reveal">
+              PMs bridge LLMs<br>
+              to human-ready<br>
+              <em>presentation format.</em>
+            </h2>
+
+            <p class="s2-detail reveal">
+              Engineers don't explain market demand — PMs translate it.
+              LLMs don't produce human-ready decks — PMs do. HTML is that
+              translation layer: text in, visual experience out.
+            </p>
+
+            <!-- .md → .html transformation strip -->
+            <div class="s2-transform reveal">
+              <div class="s2-tf-box s2-tf-md">
+                <span class="s2-tf-tag">.md</span>
+                <code><span class="md-token">#</span> PM Update
+<span class="md-token">-</span> Status: on track
+<span class="md-token">-</span> Risk: low
+<span class="md-token">-</span> Next: review</code>
+              </div>
+              <div class="s2-tf-arrow">
+                <span class="s2-tf-arrow-label">AI</span>
+                <span class="s2-tf-arrow-icon">→</span>
+              </div>
+              <div class="s2-tf-box s2-tf-html">
+                <span class="s2-tf-tag">.html</span>
+                <div class="s2-tf-header">PM Update</div>
+                <div class="s2-tf-rows">
+                  <span>Status: on track</span>
+                  <span>Risk: low</span>
+                  <span>Next: review <span class="tf-accent">✦</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Spectrum: Static → HTML (sweet spot) → Full Dashboard -->
+            <div class="s2-spectrum reveal">
+              <!-- Row 1: connecting line + dots -->
+              <div class="s2-spec-bar">
+                <div class="s2-spec-line"></div>
+                <div class="s2-spec-dots">
+                  <div class="s2-spec-dot"></div>
+                  <div class="s2-spec-dot active"></div>
+                  <div class="s2-spec-dot"></div>
+                </div>
+              </div>
+              <!-- Row 2: labels -->
+              <div class="s2-spec-labels">
+                <div class="s2-spec-node">
+                  <p class="s2-spec-label">Static</p>
+                  <p class="s2-spec-sub">PDF / PPTX<br>agent outputs, uneditable</p>
+                </div>
+                <div class="s2-spec-node active">
+                  <p class="s2-spec-label">HTML</p>
+                  <p class="s2-spec-sub">human-readable, agent-craftable,<br>API-ready, no app required</p>
+                </div>
+                <div class="s2-spec-node">
+                  <p class="s2-spec-label">Full Dashboard</p>
+                  <p class="s2-spec-sub">React / SPA<br>powerful but heavy to build</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Anthropic blog image, large -->
+          <div class="s2-img-panel">
+            <!-- Primary: Anthropic blog reference -->
+            <img
+              class="s2-ref-img"
+              src="./assets/anthropic-blog.png"
+              alt="Using Claude Code: The unreasonable effectiveness of HTML — Anthropic blog"
+              loading="lazy"
+            >
+            <span class="s2-img-quote">"HTML is richer, more readable, and easily shareable than Markdown." &mdash; Anthropic Claude Code team</span>
+
+            <!-- Secondary: md vs html comparison -->
+            <img
+              class="s2-big-img"
+              src="./assets/html_comparison.png"
+              alt="Markdown file vs HTML output: same content, structured for reading instead of scrolling"
+              loading="lazy"
+            >
+            <span class="s2-img-source">Same content &mdash; structured for reading instead of scrolling</span>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <span class="smeta">02 / 09</span>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 03 — PROBLEM STATEMENT: WHY PPTX FALLS SHORT
+       White. Same Swiss grid, coral hover sweep. Flip side of slide 4.
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="slide bg-white" id="slide-3" aria-label="Why AI-generated PPTX falls short">
+
+    <div class="i-beam i-beam--blue"></div>
+    <div class="numeral numeral--tr" aria-hidden="true">03</div>
+
+    <div class="sc">
+
+      <p class="label label--coral reveal">The Problem</p>
+
+      <h2 class="s3-heading reveal">But PPTX output from AI is broken by design.</h2>
+
+      <div class="swiss-grid prob-grid">
+
+        <div class="scell prob-cell reveal" data-num="01" style="transition-delay:0.05s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span>
+          <p class="scell-title">Static only</p>
+          <p class="scell-body">No animations, no hover, no motion. Every slide is a frozen screenshot of content.</p>
+        </div>
+
+        <div class="scell prob-cell reveal" data-num="02" style="transition-delay:0.12s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          <p class="scell-title">Conversion breaks layouts</p>
+          <p class="scell-body">HTML to PPTX is a lossy transform. Fonts shift, alignment breaks, images overflow.</p>
+        </div>
+
+        <div class="scell prob-cell reveal" data-num="03" style="transition-delay:0.19s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span>
+          <p class="scell-title">Not Google Slides native</p>
+          <p class="scell-body">Output is .pptx only. Importing into Google Slides re-breaks fonts and spacing again.</p>
+        </div>
+
+        <div class="scell prob-cell reveal" data-num="04" style="transition-delay:0.26s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg></span>
+          <p class="scell-title">Limited theming</p>
+          <p class="scell-body">No custom fonts, no brand tokens, no design system. Every deck looks like a default template.</p>
+        </div>
+
+        <div class="scell prob-cell reveal" data-num="05" style="transition-delay:0.33s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/><line x1="2" y1="20" x2="22" y2="20"/><line x1="2" y1="2" x2="6" y2="22" stroke-dasharray="2 3"/></svg></span>
+          <p class="scell-title">No live data or charts</p>
+          <p class="scell-body">Charts are images. Nothing updates. No embedded metrics, no interactive visualization.</p>
+        </div>
+
+        <div class="scell prob-cell reveal" data-num="06" style="transition-delay:0.40s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="12" y1="4" x2="12" y2="20" stroke-dasharray="3 3"/></svg></span>
+          <p class="scell-title">Not AI-native output</p>
+          <p class="scell-body">LLMs generate HTML and markdown. PPTX requires a conversion step that strips capability.</p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <span class="smeta" style="color: var(--navy); opacity: 0.4;">03 / 09</span>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 04 — WHY HTML WORKS (six reasons)
+       Pale blue. 3×2 Swiss cell grid — rules, not rounded cards.
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="slide bg-pale" id="slide-4" aria-label="Why HTML works: six reasons">
+
+    <div class="i-beam i-beam--blue"></div>
+    <div class="numeral numeral--tr" aria-hidden="true">04</div>
+
+    <div class="sc">
+      <p class="label reveal">The Solution</p>
+
+      <h2 class="s3-heading reveal">Six reasons HTML bridges the gap.</h2>
+
+      <!-- Swiss cell grid — unified table, borders define structure -->
+      <div class="swiss-grid">
+
+        <div class="scell reveal" data-num="01" style="transition-delay:0.05s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><line x1="10" y1="7" x2="10" y2="4"/><line x1="14" y1="7" x2="14" y2="4"/><line x1="10" y1="17" x2="10" y2="20"/><line x1="14" y1="17" x2="14" y2="20"/><line x1="7" y1="10" x2="4" y2="10"/><line x1="7" y1="14" x2="4" y2="14"/><line x1="17" y1="10" x2="20" y2="10"/><line x1="17" y1="14" x2="20" y2="14"/></svg></span>
+          <p class="scell-title">AI-native and extensible</p>
+          <p class="scell-body">LLMs output HTML naturally. Add animation, live data, or a chatbot — without changing the format.</p>
+        </div>
+
+        <div class="scell reveal" data-num="02" style="transition-delay:0.12s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,18 8,11 13,14 20,5"/><line x1="3" y1="21" x2="21" y2="21"/></svg></span>
+          <p class="scell-title">Live charts and data</p>
+          <p class="scell-body">Embed Chart.js or live metrics. Interactive — PDFs can't compete.</p>
+        </div>
+
+        <div class="scell reveal" data-num="03" style="transition-delay:0.19s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><polyline points="3,16 8,11 12,15 16,11 21,16"/><circle cx="8.5" cy="9.5" r="1.5"/></svg></span>
+          <p class="scell-title">Built-in image support</p>
+          <p class="scell-body">Paste an image in chat and it drops right into your slide.</p>
+        </div>
+
+        <div class="scell reveal" data-num="04" style="transition-delay:0.26s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h2M17 12h2M12 5v2M12 17v2M7.05 7.05l1.41 1.41M15.54 15.54l1.41 1.41M7.05 16.95l1.41-1.41M15.54 8.46l1.41-1.41"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <p class="scell-title">Motion and effects</p>
+          <p class="scell-body">Hover cards, animations, transitions. Visual learners stay engaged.</p>
+        </div>
+
+        <div class="scell reveal" data-num="05" style="transition-delay:0.33s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="m18.5 2.5 2.5 2.5L12 14l-4 1 1-4Z"/></svg></span>
+          <p class="scell-title">Easy to edit</p>
+          <p class="scell-body">AI-assisted inline editing and a good template — you control it like any other file.</p>
+        </div>
+
+        <div class="scell reveal" data-num="06" style="transition-delay:0.40s">
+          <span class="scell-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M6.34 6.34l2.12 2.12M15.54 15.54l2.12 2.12M6.34 17.66l2.12-2.12M15.54 8.46l2.12-2.12"/><circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/></svg></span>
+          <p class="scell-title">Agent-maintainable</p>
+          <p class="scell-body">A managed agent can watch your PRD, code, or feature flag and auto-regenerate the deck when the source changes.</p>
+        </div>
+
+      </div>
+
+      <div class="s3-callout reveal">
+
+        <!-- Caption text -->
+        <div class="s3-workshop-text">
+          <span class="s3-workshop-source">🎬 "How We Claude Code" — Anthropic workshop</span>
+          Anthropic's own engineers build a <strong>live HTML dashboard</strong> to verify task
+          completion in real time instead of asking Claude to self-report. The HTML view doesn't lie.
+        </div>
+
+        <!-- Full workshop screenshot -->
+        <img
+          class="s3-workshop-img"
+          src="./assets/html_example.png"
+          alt="Claude Code workshop: live HTML test dashboard"
+          loading="lazy"
+        >
+
+      </div>
+    </div>
+
+    <span class="smeta" style="color: var(--navy); opacity: 0.4;">04 / 09</span>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 04 — LIVE DEMO 1
+       Full Super Blue bleed. Terminal typing animation.
+       Presenter switches to live deck + chatbot tab.
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="slide bg-blue" id="slide-5" aria-label="Live Demo 1: HTML slides in action">
+
+    <div class="i-beam i-beam--white"></div>
+    <div class="numeral numeral--white" aria-hidden="true">05</div>
+
+    <div class="sc">
+      <div class="demo-eyebrow reveal">
+        <div class="live-dot"></div>
+        <span class="demo-eyebrow-text">Live Demo — 01</span>
+      </div>
+
+      <div class="demo-title reveal">
+        HTML Slides<sub>in action</sub>
+      </div>
+
+      <p class="demo-context reveal">Watch for:</p>
+
+      <ul class="demo-list reveal">
+        <li>In-browser text editing — press <strong>E</strong>, click any text</li>
+        <li>Hover effects, staggered reveals, animated transitions</li>
+        <li>Formatting that lands correctly, no cleanup round-trip</li>
+
+      </ul>
+
+      <div class="terminal reveal">
+        <div class="t-dots">
+          <div class="t-dot"></div>
+          <div class="t-dot"></div>
+          <div class="t-dot"></div>
+        </div>
+        <div class="t-line"><span class="tco">// this deck, demoed live</span></div>
+        <div class="t-line">
+          <span class="tp">$ </span><span class="tc" id="typeTarget"></span><span class="t-cursor" id="typeCursor"></span>
+        </div>
+        <div class="t-line" id="typeOutput" style="visibility:hidden">
+          <span class="tok">✓ Presentation opened in browser</span>
+        </div>
+      </div>
+    </div>
+
+    <span class="smeta smeta--white">05 / 09</span>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 06 — LIVE DEMO 2: CHATBOT
+       Super Blue bleed. Minimal demo placeholder.
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="slide bg-blue" id="slide-6" aria-label="Live Demo 2: Embedded chatbot">
+
+    <div class="i-beam i-beam--white"></div>
+    <div class="numeral numeral--white" aria-hidden="true">06</div>
+
+    <div class="sc">
+      <div class="demo-eyebrow reveal">
+        <div class="live-dot"></div>
+        <span class="demo-eyebrow-text">Live Demo — 02</span>
+      </div>
+
+      <div class="demo-title reveal">
+        Embedded Chatbot<sub>in the slide</sub>
+      </div>
+
+      <p class="demo-context reveal">Press <strong>C</strong> to open the chat panel.</p>
+
+      <ul class="demo-list reveal">
+        <li>RAG'd against the full slide content</li>
+        <li>Ask it anything about this deck</li>
+        <li>Zero external dependencies — just an API key</li>
+      </ul>
+
+    </div>
+
+    <span class="smeta smeta--white">06 / 09</span>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 07 — PRACTICAL PM WINS
+       White. Two-column Swiss: headline left, numbered win list right.
+       Accent bar draws in on each win row hover.
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="slide bg-white" id="slide-7" aria-label="Practical PM wins">
+
+    <div class="i-beam i-beam--blue"></div>
+    <div class="numeral numeral--tr" aria-hidden="true">07</div>
+
+    <div class="sc">
+      <div class="s5-cols">
+
+        <!-- Left: headline + candid note -->
+        <div class="s5-left">
+          <p class="label reveal">What This Unlocks</p>
+          <h2 class="s5-title reveal">Real wins<br>for PMs.</h2>
+          <div class="candid reveal">
+            <span aria-hidden="true">⚠</span>
+            <span>
+              Google Slides agent formatting is still rough.
+              HTML sidesteps it: the agent generates what renders.
+            </span>
+          </div>
+
+          <!-- Time-savings metric bars -->
+          <div class="s5-metric">
+            <p class="s5m-label">Formatting time per deck</p>
+            <div class="s5m-row">
+              <span class="s5m-tag">Before</span>
+              <div class="s5m-track"><div class="s5m-fill s5m-fill--before"></div></div>
+              <span class="s5m-value s5m-value--before">~20 min</span>
+            </div>
+            <div class="s5m-row">
+              <span class="s5m-tag">After</span>
+              <div class="s5m-track"><div class="s5m-fill s5m-fill--after"></div></div>
+              <span class="s5m-value s5m-value--after">&lt; 1 min</span>
+            </div>
+            <p class="s5m-note">HTML renders what the agent generates — no cleanup round-trip.</p>
+          </div>
+
+        </div>
+
+        <!-- Right: numbered win list -->
+        <div class="s5-right">
+
+          <div class="s5-win reveal">
+            <div class="s5-win-num">01</div>
+            <div>
+              <p class="s5-win-title">Fix formatting once, reuse forever</p>
+              <p class="s5-win-desc">Build a solid HTML template. Every agent output lands correctly. No per-deck cleanup tax.</p>
+            </div>
+          </div>
+
+          <div class="s5-win reveal">
+            <div class="s5-win-num">02</div>
+            <div>
+              <p class="s5-win-title">HTML is already eating traditional formats</p>
+              <p class="s5-win-desc">Pre-GED workshops and product launches like DevAssist Registry ship microsites and docs in HTML, not slides. The format shift is already underway.</p>
+            </div>
+          </div>
+
+          <div class="s5-win reveal">
+            <div class="s5-win-num">03</div>
+            <div>
+              <p class="s5-win-title">Rich functionality, embedded</p>
+              <p class="s5-win-desc">Drop in a chatbot, live data, interactive demos, or search — directly in the HTML. No separate app, no extra link.</p>
+            </div>
+          </div>
+
+          <div class="s5-win reveal">
+            <div class="s5-win-num">04</div>
+            <div>
+              <p class="s5-win-title">Better than the PPTX skill — natively</p>
+              <p class="s5-win-desc">The AI PPTX skill converts HTML to slides to generate decks, losing animations, interactivity, and layout fidelity in the process. HTML skips the conversion entirely — what you see is what you present.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <span class="smeta">07 / 09</span>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 06 — BONUS ACT + LIVE DEMO 2
+       Full Super Blue bleed. Explicitly framed as upside, not pain.
+       Coral "BONUS" chip signals the shift in register.
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="slide bg-blue" id="slide-8"
+           aria-label="Bonus: HTML video for launches, Live Demo 3">
+
+    <div class="i-beam i-beam--white"></div>
+    <div class="numeral numeral--white" aria-hidden="true">08</div>
+
+    <div class="sc">
+      <div class="reveal"><span class="bonus-chip">★ Bonus Act</span></div>
+
+      <div class="demo-eyebrow reveal">
+        <div class="live-dot"></div>
+        <span class="demo-eyebrow-text">Live Demo — 03</span>
+      </div>
+
+      <div class="demo-title reveal">
+        HTML Video<sub>for launches</sub>
+      </div>
+
+      <p class="demo-context reveal">
+        Not a pain point — a nice-to-have. Want visual impact for a launch
+        without learning a video editor? Define the video in HTML, render to MP4.
+      </p>
+
+      <ul class="demo-list reveal">
+        <li>HyperFrames / Remotion: video composition defined as HTML or React</li>
+        <li>Code-first — version-controlled, trivial to update between reviews</li>
+        <li>Great for visual learners, technical feature walkthroughs</li>
+        <li>Replaces walls of text with motion and story</li>
+      </ul>
+
+      <div class="terminal reveal">
+        <div class="t-dots">
+          <div class="t-dot"></div>
+          <div class="t-dot"></div>
+          <div class="t-dot"></div>
+        </div>
+        <div class="t-line"><span class="tco">// from HTML definition to rendered video</span></div>
+        <div class="t-line"><span class="tp">$ </span><span class="tc">hyperframes render index.html</span></div>
+        <div class="t-line"><span class="tok">✓ launch-demo.mp4 — 45s @ 60fps — ready</span></div>
+      </div>
+
+      <div class="s8-links reveal">
+        <a class="s8-link" href="../iks-capability-plugin-launch-video.html" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <span>Demo video: IKS launch</span>
+        </a>
+        <a class="s8-link" href="https://github.com/heygen-com/hyperframes" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>github.com/heygen-com/hyperframes</span>
+        </a>
+      </div>
+    </div>
+
+    <span class="smeta smeta--white">08 / 09</span>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 07 — CLOSE
+       White. Strong Archivo type. Two bordered columns. Sharp CTA.
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="slide bg-white" id="slide-9" aria-label="Why HTML works: conclusion">
+
+    <div class="i-beam i-beam--blue"></div>
+    <div class="numeral numeral--tr" aria-hidden="true">09</div>
+
+    <div class="sc">
+      <p class="s7-kicker reveal">The case for HTML.</p>
+      <h2 class="s7-title reveal">Use it when the medium is part of the message.</h2>
+
+      <div class="close-cols reveal">
+        <div class="close-col">
+          <p class="close-col-h">Content is AI-generated</p>
+          <ul class="close-list">
+            <li>No conversion step, no formatting cleanup</li>
+            <li>What the agent writes is what you present</li>
+            <li>The PPTX skill routes through HTML anyway — skip the detour</li>
+          </ul>
+        </div>
+        <div class="close-col">
+          <p class="close-col-h">Interactivity matters</p>
+          <ul class="close-list">
+            <li>Live charts, chatbot Q&amp;A, hover effects</li>
+            <li>In-browser editing — no separate tool needed</li>
+            <li>No PDF, no app, no install — one file, any device</li>
+          </ul>
+        </div>
+        <div class="close-col">
+          <p class="close-col-h">The experience IS the point</p>
+          <ul class="close-list">
+            <li>Animations and transitions that land</li>
+            <li>Branded design that agents can reproduce</li>
+            <li>Visual learners stay engaged — this deck is proof</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="s7-cta reveal">
+        <div>
+          <p class="s7-cta-text">Try it for your next forum update.</p>
+          <p class="s7-cta-sub">Agent-generated &bull; One file &bull; Zero formatting pain &bull; Live-editable</p>
+        </div>
+        <a
+          class="s7-github-btn"
+          href="https://github.intuit.com/yhuang10/frontend-slide-html-intuit"
+          target="_blank"
+          rel="noopener"
+          title="Get the template on GitHub"
+        >
+          <!-- GitHub mark -->
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          <span class="s7-github-btn-label">Get the template</span>
+          <span class="s7-github-btn-url">github.intuit.com/yhuang10/&#8203;frontend-slide-html-intuit</span>
+        </a>
+
+        <!-- Copy-as-prompt: live demo of HTML interactivity -->
+        <button
+          class="s7-copy-btn"
+          id="copyPromptBtn"
+          title="Copy a starter prompt for building HTML slides with an AI agent"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="copyIcon"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="checkIcon" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="s7-copy-btn-label" id="copyBtnLabel">Copy as Prompt</span>
+          <span class="s7-copy-btn-sub" id="copyBtnSub">Paste into Claude or ChatGPT</span>
+        </button>
+      </div>
+    </div>
+
+    <span class="smeta">09 / 09</span>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       CHATBOT WIDGET
+       Toggle button (bottom-right) + floating chat panel.
+       Press C to open/close.
+       ═══════════════════════════════════════════════════════════════ -->
+  <!-- ── Lightbox overlay (shared, JS-controlled) ── -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image fullscreen">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
+    <img id="lightboxImg" src="" alt="">
+  </div>
+
+  <div id="chatWidget" class="chat-widget" aria-live="polite">
+
+    <!-- Slide-up chat panel -->
+    <div id="chatPanel" class="chat-panel" role="dialog" aria-label="Slide chatbot">
+      <div class="chat-header">
+        <div>
+          <div class="chat-header-title">Ask about this deck</div>
+          <div class="chat-header-sub">Powered by Claude · ask about this deck</div>
+        </div>
+        <button id="chatClose" class="chat-close-btn" title="Close (Esc)" aria-label="Close chat">×</button>
+      </div>
+
+      <!-- Shown only on GitHub Pages / static hosting (no API proxy available) -->
+      <div id="chatStaticNotice" class="chat-static-notice" style="display:none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>
+          <strong>Chatbot unavailable on this hosted version.</strong><br>
+          Run the deck locally with <code>node server.js</code> and add your Anthropic API key to <code>.env</code> to enable it.
+        </div>
+      </div>
+
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <div class="chat-input-row">
+        <input
+          id="chatInput"
+          class="chat-input"
+          type="text"
+          placeholder="Ask a question about this slide…"
+          autocomplete="off"
+          aria-label="Chat message"
+        >
+        <button id="chatSend" class="chat-send-btn" title="Send (Enter)" aria-label="Send">
+          <!-- Up-arrow SVG -->
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="10" y1="17" x2="10" y2="3"/>
+            <polyline points="4,9 10,3 16,9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toggle button -->
+    <button id="chatToggle" class="chat-toggle-btn" title="Ask about this deck" aria-label="Open chat">
+      <!-- Chat bubble SVG -->
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" color="white">
+        <path d="M18 10c0 3.866-3.582 7-8 7a8.6 8.6 0 01-3.206-.62L2 18l1.244-3.4A6.633 6.633 0 012 10c0-3.866 3.582-7 8-7s8 3.134 8 7z"/>
+      </svg>
+    </button>
+
+  </div>
+
+
+  <script>
+    /* ==============================================================
+       SLIDE PRESENTATION CONTROLLER
+       Keyboard, mouse wheel, touch, intersection observer,
+       progress bar, square nav dots.
+       ============================================================== */
+    class Deck {
+      constructor() {
+        this.slides  = Array.from(document.querySelectorAll('.slide'));
+        this.current = 0;
+        this.init();
+      }
+
+      init() {
+        this.bar = document.getElementById('progressBar');
+        this.setupObserver();
+        this.setupKeyboard();
+        this.setupWheel();
+        this.setupTouch();
+        this.buildNavDots();
+        // Activate first slide immediately
+        requestAnimationFrame(() => {
+          this.slides[0]?.classList.add('visible');
+          this.updateChrome();
+        });
+      }
+
+      /* Intersection observer — adds .visible, triggers reveal + terminal */
+      setupObserver() {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(e => {
+            if (e.isIntersecting && e.intersectionRatio >= 0.45) {
+              e.target.classList.add('visible');
+              this.current = this.slides.indexOf(e.target);
+              this.updateChrome();
+              if (e.target.id === 'slide-4') this.typeTerminal();
+            }
+          });
+        }, { threshold: 0.45 });
+        this.slides.forEach(s => obs.observe(s));
+      }
+
+      goTo(idx) {
+        idx = Math.max(0, Math.min(idx, this.slides.length - 1));
+        this.slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        this.current = idx;
+        this.updateChrome();
+      }
+
+      setupKeyboard() {
+        document.addEventListener('keydown', e => {
+          // Don't hijack when user is editing slide text inline
+          if (ed.isActive && document.activeElement?.getAttribute('contenteditable')) return;
+          // Don't hijack when focus is inside the chat panel (input, textarea, etc.)
+          if (document.activeElement?.closest('#chatPanel')) return;
+          switch(e.key) {
+            case 'ArrowRight': case 'ArrowDown':
+            case ' ':          case 'PageDown':
+              e.preventDefault(); this.goTo(this.current + 1); break;
+            case 'ArrowLeft': case 'ArrowUp': case 'PageUp':
+              e.preventDefault(); this.goTo(this.current - 1); break;
+          }
+        });
+      }
+
+      setupWheel() {
+        let cd = false;
+        document.addEventListener('wheel', e => {
+          if (cd) return;
+          cd = true;
+          setTimeout(() => cd = false, 870);
+          this.goTo(e.deltaY > 0 ? this.current + 1 : this.current - 1);
+        }, { passive: true });
+      }
+
+      setupTouch() {
+        let y0 = 0;
+        document.addEventListener('touchstart', e => {
+          y0 = e.touches[0].clientY;
+        }, { passive: true });
+        document.addEventListener('touchend', e => {
+          const d = y0 - e.changedTouches[0].clientY;
+          if (Math.abs(d) > 40)
+            this.goTo(d > 0 ? this.current + 1 : this.current - 1);
+        }, { passive: true });
+      }
+
+      buildNavDots() {
+        const nav = document.getElementById('navDots');
+        this.slides.forEach((_, i) => {
+          const b = document.createElement('button');
+          b.className = 'nav-dot';
+          b.setAttribute('aria-label', `Go to slide ${i + 1}`);
+          b.addEventListener('click', () => this.goTo(i));
+          nav.appendChild(b);
+        });
+      }
+
+      updateChrome() {
+        if (this.bar) {
+          const pct = (this.current / (this.slides.length - 1)) * 100;
+          this.bar.style.width = pct + '%';
+          this.bar.setAttribute('aria-valuenow', Math.round(pct));
+        }
+        document.querySelectorAll('.nav-dot').forEach((d, i) => {
+          d.classList.toggle('active', i === this.current);
+        });
+        // Adapt logo color: white on blue-background slides, Super Blue on white/pale
+        const isBlue = this.slides[this.current]?.classList.contains('bg-blue');
+        document.body.classList.toggle('slide-is-blue', !!isBlue);
+      }
+
+      /* Terminal typing animation — fires once when slide-4 enters view */
+      typeTerminal() {
+        const tgt = document.getElementById('typeTarget');
+        const cur = document.getElementById('typeCursor');
+        const out = document.getElementById('typeOutput');
+        if (!tgt || tgt.dataset.typed) return;
+        tgt.dataset.typed = '1';
+        const text = 'open index.html';
+        let i = 0;
+        const tick = () => {
+          if (i <= text.length) {
+            tgt.textContent = text.slice(0, i++);
+            setTimeout(tick, i < text.length ? 72 : 520);
+          } else {
+            if (cur) cur.style.display = 'none';
+            setTimeout(() => { if (out) out.style.visibility = 'visible'; }, 320);
+          }
+        };
+        setTimeout(tick, 850);
+      }
+    }
+
+    /* ==============================================================
+       INLINE EDITOR
+       E key or hover top-left corner to activate.
+       Ctrl/Cmd+S to save to localStorage.
+       CSS ~ selector NOT used (breaks due to pointer-events:none).
+       JS hover with 400ms grace period instead.
+       ============================================================== */
+    class Editor {
+      constructor() {
+        this.isActive  = false;
+        this.btn       = document.getElementById('editToggle');
+        this.hz        = document.getElementById('editHotzone');
+        this.notif     = document.getElementById('saveNotif');
+        this.hideTimer = null;
+        this.wire();
+      }
+
+      wire() {
+        this.btn.addEventListener('click',      () => this.toggle());
+        this.hz.addEventListener('mouseenter',  () => { clearTimeout(this.hideTimer); this.btn.classList.add('show'); });
+        this.hz.addEventListener('mouseleave',  () => this.scheduleHide());
+        this.btn.addEventListener('mouseenter', () => clearTimeout(this.hideTimer));
+        this.btn.addEventListener('mouseleave', () => this.scheduleHide());
+        this.hz.addEventListener('click',       () => this.toggle());
+
+        document.addEventListener('keydown', e => {
+          if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable'))
+            this.toggle();
+          if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+            e.preventDefault();
+            if (this.isActive) this.save();
+          }
+        });
+      }
+
+      scheduleHide() {
+        this.hideTimer = setTimeout(() => {
+          if (!this.isActive) this.btn.classList.remove('show');
+        }, 400);
+      }
+
+      toggle() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('edit-mode-active', this.isActive);
+        this.btn.classList.toggle('active', this.isActive);
+        this.btn.classList.add('show');
+        this.btn.textContent = this.isActive ? '💾 Save (⌘S)' : '✏ Edit';
+
+        document.querySelectorAll('h1,h2,h3,p,li,blockquote').forEach(el => {
+          if (el.closest('.terminal') || el.closest('.keyboard-hint') ||
+              el.closest('#saveNotif')) return;
+          el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+        });
+
+        if (!this.isActive) {
+          this.save();
+          document.querySelectorAll('[contenteditable]')
+            .forEach(el => el.removeAttribute('contenteditable'));
+        }
+      }
+
+      save() {
+        localStorage.setItem('pm-deck-swiss-v2', document.body.innerHTML);
+        this.notif.classList.add('show');
+        setTimeout(() => this.notif.classList.remove('show'), 2200);
+      }
+    }
+
+    /* ==============================================================
+       CHATBOT
+       Context injection RAG: extracts all slide text at boot, sends
+       it as the Claude system prompt. Full SSE streaming response.
+       ============================================================== */
+    class Chatbot {
+      constructor(deck) {
+        this.deck      = deck;          // reference for current-slide awareness
+        this.isOpen    = false;
+        this.isStreaming = false;
+        this.history   = [];            // [{role, content}] — full conversation
+        this.context   = this.buildContext();
+
+        this.panel     = document.getElementById('chatPanel');
+        this.toggle    = document.getElementById('chatToggle');
+        this.closeBtn  = document.getElementById('chatClose');
+        this.input     = document.getElementById('chatInput');
+        this.sendBtn   = document.getElementById('chatSend');
+        this.messages  = document.getElementById('chatMessages');
+
+        this.wire();
+        this.greet();
+      }
+
+      /* ── Extract all slide text as structured context ── */
+      buildContext() {
+        const slides = document.querySelectorAll('.slide');
+        const parts  = [];
+        slides.forEach((s, i) => {
+          const label = s.getAttribute('aria-label') || `Slide ${i + 1}`;
+          const text  = [...s.querySelectorAll('h1,h2,h3,p,li,blockquote')]
+            .map(el => el.textContent.trim())
+            .filter(Boolean)
+            .join(' | ');
+          parts.push(`[Slide ${i + 1}: ${label}]\n${text}`);
+        });
+        return parts.join('\n\n');
+      }
+
+      /* ── Wiring ── */
+      wire() {
+        this.toggle.addEventListener('click',   () => this.open());
+        this.closeBtn.addEventListener('click', () => this.close());
+        this.sendBtn.addEventListener('click',  () => this.submit());
+
+        this.input.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.submit(); }
+        });
+
+        document.addEventListener('keydown', e => {
+          const editing = e.target.getAttribute('contenteditable') === 'true';
+          if (editing) return;
+          // C key shortcut removed — use the toggle button instead
+          if (e.key === 'Escape' && this.isOpen) this.close();
+        });
+      }
+
+      /* ── Show a greeting message on first open ── */
+      greet() {
+        this.appendBubble('ai',
+          'Hi! I know all ' + document.querySelectorAll('.slide').length +
+          ' slides in this deck. Ask me anything — "What does slide 3 cover?", ' +
+          '"Summarize the key argument", or "What are the six reasons?"'
+        );
+      }
+
+      /* ── Open / close ── */
+      open() {
+        this.isOpen = true;
+        this.panel.classList.add('open');
+        this.toggle.classList.add('active');
+        this.toggle.setAttribute('aria-label', 'Close chat');
+        requestAnimationFrame(() => this.input.focus());
+        this.scrollBottom();
+      }
+
+      close() {
+        this.isOpen = false;
+        this.panel.classList.remove('open');
+        this.toggle.classList.remove('active');
+        this.toggle.setAttribute('aria-label', 'Open chat');
+      }
+
+      toggle_() {
+        this.isOpen ? this.close() : this.open();
+      }
+
+      /* ── Build system prompt ── */
+      systemPrompt() {
+        const slideIdx   = this.deck.current;
+        const slideEls   = document.querySelectorAll('.slide');
+        const currentLbl = slideEls[slideIdx]?.getAttribute('aria-label') || `Slide ${slideIdx + 1}`;
+
+        return `You are a live presentation assistant embedded in a slide deck titled \
+"AI Speaks Text. Humans Think Visually." by Yenkai Huang (PM at Intuit). \
+The audience is watching right now. The presenter is currently on Slide ${slideIdx + 1}: "${currentLbl}".
+
+Keep answers brief and clear (2-4 sentences unless more detail is requested). \
+Reference specific slides when useful, e.g. "Slide 3 covers...". \
+Do not use em dashes. Use commas or colons instead.
+
+[FULL DECK CONTENT — all ${slideEls.length} slides]
+${this.context}`;
+      }
+
+      /* ── Submit user message ── */
+      async submit() {
+        const text = this.input.value.trim();
+        if (!text || this.isStreaming) return;
+
+        this.input.value = '';
+        this.history.push({ role: 'user', content: text });
+        this.appendBubble('user', text);
+
+        const thinking = this.appendThinking();
+        this.isStreaming = true;
+        this.sendBtn.disabled = true;
+
+        try {
+          const res = await fetch('/api/chat', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify({
+              system:   this.systemPrompt(),
+              messages: this.history,
+            }),
+          });
+
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+            throw new Error(err.error || `HTTP ${res.status}`);
+          }
+
+          // Remove thinking dots, replace with streaming bubble
+          thinking.remove();
+          const bubble = this.appendBubble('ai', '');
+          const reader = res.body.getReader();
+          const dec    = new TextDecoder();
+          let   buf    = '';
+          let   full   = '';
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buf += dec.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop(); // keep incomplete line
+
+            for (const line of lines) {
+              if (!line.startsWith('data: ')) continue;
+              const data = line.slice(6).trim();
+              if (data === '[DONE]') continue;
+              try {
+                const ev = JSON.parse(data);
+                // Anthropic SSE: content_block_delta with text delta
+                const delta = ev?.delta?.text ?? ev?.choices?.[0]?.delta?.content ?? '';
+                if (delta) {
+                  full += delta;
+                  bubble.innerHTML = this.renderMarkdown(full);
+                  this.scrollBottom();
+                }
+              } catch { /* malformed chunk, skip */ }
+            }
+          }
+
+          if (!full) full = '(no response)';
+          bubble.innerHTML = this.renderMarkdown(full);
+          this.history.push({ role: 'assistant', content: full });
+
+        } catch (err) {
+          thinking.remove();
+          const msg = err.message.includes('Failed to fetch')
+            ? 'Could not reach the server. Is `node server.js` running on port 3333?'
+            : err.message;
+          this.appendBubble('error', msg);
+        } finally {
+          this.isStreaming    = false;
+          this.sendBtn.disabled = false;
+          this.input.focus();
+          this.scrollBottom();
+        }
+      }
+
+      /* ── Minimal markdown → HTML (no external deps) ── */
+      renderMarkdown(md) {
+        // 1. Escape HTML to prevent injection
+        let s = md
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+
+        const lines = s.split('\n');
+        const out   = [];
+        let inList  = false;
+
+        const inline = t => t
+          .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+          .replace(/\*\*(.+?)\*\*/g,     '<strong>$1</strong>')
+          .replace(/\*(.+?)\*/g,         '<em>$1</em>')
+          .replace(/`([^`]+)`/g,         '<code class="md-code">$1</code>');
+
+        for (const raw of lines) {
+          const line = raw.trimEnd();
+
+          if (/^### /.test(line)) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push(`<div class="md-h3">${inline(line.slice(4))}</div>`);
+          } else if (/^## /.test(line)) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push(`<div class="md-h2">${inline(line.slice(3))}</div>`);
+          } else if (/^# /.test(line)) {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push(`<div class="md-h2">${inline(line.slice(2))}</div>`);
+          } else if (/^[-*] /.test(line)) {
+            if (!inList) { out.push('<ul class="md-ul">'); inList = true; }
+            out.push(`<li>${inline(line.slice(2))}</li>`);
+          } else if (/^\d+\. /.test(line)) {
+            if (!inList) { out.push('<ul class="md-ul">'); inList = true; }
+            out.push(`<li>${inline(line.replace(/^\d+\. /, ''))}</li>`);
+          } else if (line.trim() === '') {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push('<div class="md-p"> </div>');
+          } else {
+            if (inList) { out.push('</ul>'); inList = false; }
+            out.push(`<div class="md-p">${inline(line)}</div>`);
+          }
+        }
+        if (inList) out.push('</ul>');
+        return out.join('');
+      }
+
+      /* ── DOM helpers ── */
+      appendBubble(role, text) {
+        const el = document.createElement('div');
+        el.className = `msg msg-${role}`;
+        if (role === 'ai') {
+          el.innerHTML = this.renderMarkdown(text);
+        } else {
+          el.textContent = text;
+        }
+        this.messages.appendChild(el);
+        this.scrollBottom();
+        return el;
+      }
+
+      appendThinking() {
+        const el = document.createElement('div');
+        el.className = 'msg-thinking';
+        el.innerHTML = '<span></span><span></span><span></span>';
+        this.messages.appendChild(el);
+        this.scrollBottom();
+        return el;
+      }
+
+      scrollBottom() {
+        this.messages.scrollTop = this.messages.scrollHeight;
+      }
+    }
+
+    /* Boot */
+    const deck = new Deck();
+    const ed   = new Editor();
+    const chat = new Chatbot(deck);
+
+    /* ── GitHub Pages / static hosting: show chatbot-unavailable notice ── */
+    (() => {
+      const h = window.location.hostname;
+      const isLocal = h === 'localhost' || h === '127.0.0.1' || h === '' || window.location.protocol === 'file:';
+      if (!isLocal) {
+        const notice = document.getElementById('chatStaticNotice');
+        if (notice) notice.style.display = 'flex';
+        // Disable the input and send button
+        const input  = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('chatSend');
+        if (input)   { input.disabled = true; input.placeholder = 'Chatbot unavailable on hosted version'; }
+        if (sendBtn) sendBtn.disabled = true;
+      }
+    })();
+
+    /* ── Lightbox ── */
+    (() => {
+      const lb      = document.getElementById('lightbox');
+      const lbImg   = document.getElementById('lightboxImg');
+      const lbClose = document.getElementById('lightboxClose');
+
+      const open = img => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lb.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      };
+      const close = () => {
+        lb.classList.remove('open');
+        document.body.style.overflow = '';
+      };
+
+      // Wire all images with cursor: zoom-in
+      document.querySelectorAll('.s3-workshop-img').forEach(img => {
+        img.addEventListener('click', () => open(img));
+      });
+
+      lbClose.addEventListener('click', close);
+      lb.addEventListener('click', e => { if (e.target === lb) close(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) close(); });
+    })();
+
+    // ── Copy-as-Prompt ─────────────────────────────────────────────
+    (() => {
+      const PROMPT = `Create an Intuit-branded HTML presentation deck on [YOUR TOPIC].
+
+Requirements:
+- Swiss/Bauhaus design: white background, Super Blue (#236CFF) accents, Archivo/Nunito Sans fonts
+- 5–7 slides with staggered reveal animations on scroll/keyboard navigation
+- Single self-contained .html file, zero dependencies except Google Fonts
+- Keyboard navigation: arrow keys + space bar; slide counter; progress bar
+- Slide types to include: title card, bridge/problem slide, 3×2 Swiss grid, demo slide (blue bleed), PM wins list, close with CTA
+
+Slide content for [YOUR TOPIC]:
+- Slide 1: Title + author name
+- Slide 2: The problem/opportunity (what AI produces vs what humans need)
+- Slide 3: 6-cell grid of key reasons or features
+- Slide 4: Live demo cue card (Super Blue full-bleed)
+- Slide 5: Practical wins for PMs (numbered list with hover accent bars)
+- Slide 6: Bonus or secondary demo (optional)
+- Slide 7: Conclusion + CTA with GitHub link
+
+Output: complete, ready-to-open HTML file.`;
+
+      const btn      = document.getElementById('copyPromptBtn');
+      const label    = document.getElementById('copyBtnLabel');
+      const sub      = document.getElementById('copyBtnSub');
+      const copyIcon = document.getElementById('copyIcon');
+      const checkIcon= document.getElementById('checkIcon');
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(PROMPT);
+          btn.classList.add('copied');
+          copyIcon.style.display = 'none';
+          checkIcon.style.display = '';
+          label.textContent = 'Copied!';
+          sub.textContent   = 'Paste into Claude, ChatGPT, or any agent';
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            copyIcon.style.display = '';
+            checkIcon.style.display = 'none';
+            label.textContent = 'Copy as Prompt';
+            sub.textContent   = 'Paste into Claude or ChatGPT';
+          }, 2500);
+        } catch {
+          label.textContent = 'Copy failed — try manually';
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>

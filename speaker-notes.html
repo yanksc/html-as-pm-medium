@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speaker Notes — AI speaks .md / Humans read in .html</title>
+<style>
+  :root {
+    --blue:   #236CFF;
+    --navy:   #0A1628;
+    --coral:  #FF6B6B;
+    --green:  #22c55e;
+    --amber:  #f59e0b;
+    --gray:   #6b7280;
+    --bg:     #0f1117;
+    --card:   #1a1f2e;
+    --border: rgba(255,255,255,0.08);
+    --text:   #e5e7eb;
+    --dim:    rgba(255,255,255,0.45);
+    --mono:   'SF Mono', 'Fira Code', monospace;
+    --sans:   -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    padding: clamp(1rem, 4vw, 2.5rem);
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ── */
+  .deck-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+  .deck-meta {
+    font-size: 0.8rem;
+    color: var(--dim);
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+  }
+  .deck-meta span { margin-right: 1.2rem; }
+
+  /* ── Slide card ── */
+  .slide-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .slide-card:hover { border-color: rgba(35,108,255,0.35); }
+
+  .slide-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .slide-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--blue);
+    background: rgba(35,108,255,0.12);
+    padding: 0.2em 0.5em;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .slide-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+  .slide-time {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--amber);
+    background: rgba(245,158,11,0.1);
+    padding: 0.2em 0.55em;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .collapse-arrow {
+    font-size: 0.65rem;
+    color: var(--dim);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .slide-card.collapsed .collapse-arrow { transform: rotate(-90deg); }
+
+  .slide-body { padding: 0.9rem 1rem 1rem; }
+  .slide-card.collapsed .slide-body { display: none; }
+
+  /* ── Bullets ── */
+  ul.notes { list-style: none; padding: 0; }
+  ul.notes li {
+    position: relative;
+    padding-left: 1.3rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  ul.notes li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  /* nested bullets */
+  ul.notes li ul { margin-top: 0.35rem; padding-left: 1rem; }
+  ul.notes li ul li { color: rgba(229,231,235,0.75); font-size: 0.85rem; margin-bottom: 0.3rem; }
+  ul.notes li ul li::before { content: '·'; color: var(--dim); }
+
+  /* ── Inline highlight types ── */
+  .cue {
+    display: inline-block;
+    background: rgba(34,197,94,0.12);
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.25);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.75em;
+    padding: 0.1em 0.45em;
+    margin: 0 0.1em;
+    white-space: nowrap;
+  }
+  .joke {
+    color: var(--amber);
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: rgba(255,255,255,0.07);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+    color: #93c5fd;
+  }
+
+  /* ── Timing table ── */
+  .timing-section { margin-top: 2rem; }
+  .timing-section h2 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.6rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  th {
+    text-align: left;
+    padding: 0.4rem 0.75rem;
+    color: var(--dim);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  td { padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; font-weight: 700; color: var(--blue); }
+  td:first-child { font-family: var(--mono); font-size: 0.78rem; color: var(--blue); }
+  td:last-child { font-family: var(--mono); color: var(--amber); }
+
+  /* ── Checklist ── */
+  .checklist-section { margin-top: 1.5rem; }
+  .checklist-section h2 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.6rem;
+  }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.15s;
+    user-select: none;
+  }
+  .checklist li:hover { background: rgba(255,255,255,0.04); }
+  .checklist li.done { color: var(--dim); text-decoration: line-through; }
+  .checklist li .chk {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .checklist li.done .chk { background: var(--green); border-color: var(--green); color: #000; }
+
+  /* ── Print ── */
+  @media print {
+    body { background: #fff; color: #111; font-size: 11pt; }
+    .slide-card { border: 1px solid #ddd; break-inside: avoid; }
+    .slide-header { background: #f5f5f5; }
+    .slide-num { background: #e8f0ff; color: #236CFF; }
+    .slide-card.collapsed .slide-body { display: block; }
+    .collapse-arrow { display: none; }
+    code { background: #f0f0f0; }
+  }
+</style>
+</head>
+<body>
+
+<p class="deck-title">Speaker Notes</p>
+<p class="deck-meta">
+  <span>AI speaks .md / Humans read in .html</span>
+  <span>Yenkai Huang, PDX PM</span>
+  <span>~9 min total</span>
+  <span style="color:var(--green)">&#9679; <span class="cue" style="font-size:0.75em">action cue</span> = do something live</span>
+  <span style="color:var(--amber)">joke = humor beat</span>
+</p>
+
+<!-- ── Slide 01 ── -->
+<div class="slide-card" id="s01">
+  <div class="slide-header" onclick="toggle('s01')">
+    <span class="slide-num">01</span>
+    <span class="slide-title">Title — Intro</span>
+    <span class="slide-time">~1.5 min</span>
+    <span class="collapse-arrow">▾</span>
+  </div>
+  <div class="slide-body">
+    <ul class="notes">
+      <li>"Hi, I'm Yenkai Huang, PM on PDX."</li>
+      <li>"Last time I shared a talk at PM Cortex. Afterwards I got some messages — not about the product. About the slides."</li>
+      <li class="joke">[pause] "Which... I'll take as a compliment? Or a sign that my product work is less interesting than my CSS."</li>
+      <li>"So I thought — why not just share it publicly."</li>
+      <li>"Today: how I built this, and why it might matter for all of us."</li>
+      <li>"The answer is one file, a browser, and Claude Code."</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Slide 02 ── -->
+<div class="slide-card" id="s02">
+  <div class="slide-header" onclick="toggle('s02')">
+    <span class="slide-num">02</span>
+    <span class="slide-title">The Bridge</span>
+    <span class="slide-time">~1.5 min</span>
+    <span class="collapse-arrow">▾</span>
+  </div>
+  <div class="slide-body">
+    <ul class="notes">
+      <li>"LLMs communicate in plain text and Markdown. That is their native format."</li>
+      <li>"But as PMs — we do not consume Markdown. We read visually. Layout, hierarchy, motion."</li>
+      <li>"So there is a gap. AI speaks <code>.md</code>. Humans read in <code>.html</code>."</li>
+      <li>"HTML is the sweet spot: not as rigid as a PDF, not as heavy as a React app. One file, opens anywhere, agent-craftable."</li>
+      <li><span class="cue">point to spectrum bar</span> "Static on the left. Full dashboard on the right. HTML sits exactly where most PM artifacts belong."</li>
+      <li>"Thariq from Anthropic wrote about this — 'The Unreasonable Effectiveness of HTML.' Uses 2-3x more tokens."</li>
+      <li class="joke">[joke] "Anthropic's way of saying: tokenmaxxing at scale. A 900-billion-dollar company telling you to spend more tokens. Truly unreasonable. Truly effective."</li>
+      <li>"Pre-GED workshop, DevAssist registry launch — you already noticed this. HTML microsites everywhere. We walked into the trap together. Thanks, Intuit, for the generous quota."</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Slide 03 ── -->
+<div class="slide-card" id="s03">
+  <div class="slide-header" onclick="toggle('s03')">
+    <span class="slide-num">03</span>
+    <span class="slide-title">The Problem — PPTX is broken by design</span>
+    <span class="slide-time">~45 sec</span>
+    <span class="collapse-arrow">▾</span>
+  </div>
+  <div class="slide-body">
+    <ul class="notes">
+      <li>"So — why not just use the PPTX skill? Or export to Google Slides?"</li>
+      <li><span class="cue">scan 6 cells</span> "Static only. Layout breaks on conversion. Not native to Google Slides. No live data. Limited theming. Not AI-native output."</li>
+      <li>"The PPTX skill routes through HTML to generate the file — then throws away everything HTML can do."</li>
+      <li>"It is a lossy round trip. Every time."</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Slide 04 ── -->
+<div class="slide-card" id="s04">
+  <div class="slide-header" onclick="toggle('s04')">
+    <span class="slide-num">04</span>
+    <span class="slide-title">Six Reasons HTML Works — demo starts here</span>
+    <span class="slide-time">~1 min</span>
+    <span class="collapse-arrow">▾</span>
+  </div>
+  <div class="slide-body">
+    <ul class="notes">
+      <li>"You may have noticed — I already started my first demo. This deck is HTML. Right now."</li>
+      <li>"Everything you have seen — hover effects, staggered reveals, animations — none of that exists in a PPTX."</li>
+      <li><span class="cue">walk 6 cells</span>
+        <ul>
+          <li>AI-native: Claude writes HTML directly. No conversion.</li>
+          <li>Live data: embed charts that actually update.</li>
+          <li>Images: paste in chat, lands in the slide.</li>
+          <li>Motion and effects: visual learners stay engaged.</li>
+          <li>Easy to edit: good template + agent = you control it like any file.</li>
+          <li>Agent-maintainable: wire to your PRD or feature flag — deck regenerates when source changes.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Slide 05 ── -->
+<div class="slide-card" id="s05">
+  <div class="slide-header" onclick="toggle('s05')">
+    <span class="slide-num">05</span>
+    <span class="slide-title">Live Demo 1 — HTML slides in action</span>
+    <span class="slide-time">~1.5 min</span>
+    <span class="collapse-arrow">▾</span>
+  </div>
+  <div class="slide-body">
+    <ul class="notes">
+      <li>"Let me show you the editing feature."</li>
+      <li><span class="cue">press E → click text → type → save</span></li>
+      <li>"In-browser. No app. No round-trip to PowerPoint."</li>
+      <li>"Same mechanic a workshop facilitator would use — update talking points live in the room."</li>
+      <li><span class="cue">point to hover effects</span> "Formatting lands correctly, first time. No cleanup."</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Slide 06 ── -->
+<div class="slide-card" id="s06">
+  <div class="slide-header" onclick="toggle('s06')">
+    <span class="slide-num">06</span>
+    <span class="slide-title">Live Demo 2 — Embedded chatbot</span>
+    <span class="slide-time">~1 min</span>
+    <span class="collapse-arrow">▾</span>
+  </div>
+  <div class="slide-body">
+    <ul class="notes">
+      <li>"Here is one example of rich functionality you can embed."</li>
+      <li><span class="cue">press C → chat panel opens</span></li>
+      <li>"RAG'd against the full slide content."</li>
+      <li><span class="cue">ask live:</span> "What is the difference between HTML and PPTX for AI output?" or "What does agent-maintainable mean?"</li>
+      <li>"Zero extra dependencies. One API key. Everything lives in the HTML file."</li>
+      <li>"Chatbot is just one example — calculator, live metric, feedback form..."</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Slide 07 ── -->
+<div class="slide-card" id="s07">
+  <div class="slide-header" onclick="toggle('s07')">
+    <span class="slide-num">07</span>
+    <span class="slide-title">Practical PM Wins</span>
+    <span class="slide-time">~45 sec</span>
+    <span class="collapse-arrow">▾</span>
+  </div>
+  <div class="slide-body">
+    <ul class="notes">
+      <li><span class="cue">scan 4 wins</span>
+        <ul>
+          <li>Fix formatting once, reuse forever — your template is the asset.</li>
+          <li>HTML is already eating traditional formats — workshops, launches, microsites.</li>
+          <li>Rich functionality embedded — chatbots, charts, demos, all in one file.</li>
+          <li>Better than the PPTX skill natively — not throwing away the medium.</li>
+        </ul>
+      </li>
+      <li>"These are not edge cases. Some of us in this room are already doing this."</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Slide 08 ── -->
+<div class="slide-card" id="s08">
+  <div class="slide-header" onclick="toggle('s08')">
+    <span class="slide-num">08</span>
+    <span class="slide-title">Bonus — HyperFrames</span>
+    <span class="slide-time">~30 sec</span>
+    <span class="collapse-arrow">▾</span>
+  </div>
+  <div class="slide-body">
+    <ul class="notes">
+      <li>"Quick bonus if you want to go further."</li>
+      <li>"HyperFrames: same HTML-first pattern, renders to MP4. No video editor. No After Effects."</li>
+      <li><span class="cue">click demo link on slide</span> "This is the IKS launch video — built entirely in HyperFrames HTML."</li>
+      <li>OSS repo on screen: <code>github.com/heygen-com/hyperframes</code></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Slide 09 ── -->
+<div class="slide-card" id="s09">
+  <div class="slide-header" onclick="toggle('s09')">
+    <span class="slide-num">09</span>
+    <span class="slide-title">Conclusion + CTA</span>
+    <span class="slide-time">~45 sec</span>
+    <span class="collapse-arrow">▾</span>
+  </div>
+  <div class="slide-body">
+    <ul class="notes">
+      <li>"Use HTML when the medium is part of the message."</li>
+      <li>Three signals: content is agent-generated / interactivity matters / experience IS the point.</li>
+      <li>"This deck is the template. GitHub link is on screen."</li>
+      <li><span class="cue">click Copy as Prompt</span> "That is the prompt I used to build it. Paste into Claude, swap content, done."</li>
+      <li>"Try it for your next forum update. You are already one file away."</li>
+      <li><strong>Questions?</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── Timing ── -->
+<div class="timing-section">
+  <h2>Timing guide</h2>
+  <table>
+    <thead>
+      <tr><th>Slide</th><th>Topic</th><th>Target</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>01</td><td>Intro + hook</td><td>1.5 min</td></tr>
+      <tr><td>02</td><td>Bridge + Anthropic story</td><td>1.5 min</td></tr>
+      <tr><td>03</td><td>Problem with PPTX</td><td>0.75 min</td></tr>
+      <tr><td>04</td><td>Six reasons (demo starts)</td><td>1 min</td></tr>
+      <tr><td>05</td><td>Demo 1: editing</td><td>1.5 min</td></tr>
+      <tr><td>06</td><td>Demo 2: chatbot</td><td>1 min</td></tr>
+      <tr><td>07</td><td>PM wins</td><td>0.75 min</td></tr>
+      <tr><td>08</td><td>Bonus</td><td>0.5 min</td></tr>
+      <tr><td>09</td><td>Close + CTA</td><td>0.5 min</td></tr>
+      <tr><td>Total</td><td></td><td>~9 min</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ── Checklist ── -->
+<div class="checklist-section">
+  <h2>Pre-talk checklist</h2>
+  <ul class="checklist" id="checklist">
+    <li onclick="check(this)"><span class="chk"></span> API key set in <code>.env</code> (chatbot works)</li>
+    <li onclick="check(this)"><span class="chk"></span> Browser tab open to <code>index.html</code>, fullscreen</li>
+    <li onclick="check(this)"><span class="chk"></span> Press <code>E</code> — confirm edit mode works</li>
+    <li onclick="check(this)"><span class="chk"></span> Press <code>C</code> — confirm chatbot panel opens</li>
+    <li onclick="check(this)"><span class="chk"></span> Slide 06 ready: demo chatbot question queued up</li>
+    <li onclick="check(this)"><span class="chk"></span> Slide 08 demo link opens IKS launch video</li>
+    <li onclick="check(this)"><span class="chk"></span> GitHub link on slide 09 is live</li>
+  </ul>
+</div>
+
+<script>
+  function toggle(id) {
+    const card = document.getElementById(id);
+    card.classList.toggle('collapsed');
+  }
+
+  function check(li) {
+    li.classList.toggle('done');
+    const chk = li.querySelector('.chk');
+    chk.textContent = li.classList.contains('done') ? '✓' : '';
+  }
+</script>
+</body>
+</html>
